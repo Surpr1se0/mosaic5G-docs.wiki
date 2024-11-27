@@ -15,9 +15,7 @@ It is the real-time access network controller. It is composed by 2 main key elem
 
 Essentially it aims to provide a programmable architecture for SD-RANs. It aims to separate the control and data plane of the RAN.
 
-### FlexRAN vs FlexRIC:
-
-[Please refer to this link.](flexran&flexric.md)
+> For more info on the **FlexRAN and FlexRIC** please go to *FlexRan and FlexRic page*.
 
 ### Required Packages:
 
@@ -190,12 +188,7 @@ The documentation for this subproject is extense. This is a small summary:
   - A list of [features](https://gitlab.eurecom.fr/oai/openairinterface5g/-/blob/develop/doc/FEATURE_SET.md) is also provided.
   - There are also some build tutorials for all the [subsubprojects](https://gitlab.eurecom.fr/oai/openairinterface5g/-/blob/develop/doc/BUILD.md) available (all the specific elements of the RAN & UE)
 
-
-### Required Packages:
-
-```bash
-No required packages.
-```
+> For more info on the **OAI Projects**, please refer to the *OAI-Components* tab
 
 ### Supported Versions: 
 ```bash
@@ -236,8 +229,8 @@ The network store - a repository of network functions, controll applications, SD
 ```
 > Authored 6 years ago
 
-From the article mencioned previously (available in the project folder mencioned in the first section) we get:
-*The Store is in form of a distribution repository that contains a constellation of platform packages, SDKs, control applications, datasets and models. It aims to develop and bundle plug-and-play (P&P) network applications tailored to a particular use case, and also to compose and customize a network service delivery platform across reusable applications. Each control application has its control purpose, and it relies on different granularities of net-work status information from the platform SDK and may further provide APIs to other control applications.*
+From the article mencioned previously: 
+*"The Store is in form of a distribution repository that contains a constellation of platform packages, SDKs, control applications, datasets and models. It aims to develop and bundle plug-and-play (P&P) network applications tailored to a particular use case, and also to compose and customize a network service delivery platform across reusable applications. Each control application has its control purpose, and it relies on different granularities of net-work status information from the platform SDK and may further provide APIs to other control applications."*
 
 There are different projects inside this subproject. The main one is flexRAN SDK, a software development kit, that has been developed to facilitate the use of the API that is exposed by flexRAN-rtc. Several applications have been made with this sdk:
   - RRM
