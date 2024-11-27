@@ -37,7 +37,7 @@ Download the configuration files from: `https://gitlab.eurecom.fr/oai/openairint
 
 This file contains:
 
-![alt text](img/image.png)
+<img src="https://github.com/Surpr1se0/mosaic5G-docs/blob/main/img/img.png" alt="flexric" width="700">
 
 Docker compose contains:
 
@@ -157,7 +157,7 @@ At the end we can confirm that all containers are running with `docker-compose p
 #### 3. Deployment Scheme
 
 
-![alt text](img/image-1.png)
+<img src="https://github.com/Surpr1se0/mosaic5G-docs/blob/main/img/image-1.png" alt="flexric" width="700">
 
 - **OAI-NR-UE**
   - **Function:** User equipment simulator (UE).
@@ -244,12 +244,11 @@ root@bb4d400a832d:/opt/oai-nr-ue# ifconfig
 
 #### 3.1. Internet connectivity:
 
-![alt text](img/image-2.png)
+<img src="https://github.com/Surpr1se0/mosaic5G-docs/blob/main/img/image-2.png" alt="flexric" width="700">
 
-<aside>
-💡 What we essentially want is to check if our UE can reach the internet through our core network, all through containers.
 
-</aside>
+**💡 What we essentially want is to check if our UE can reach the internet through our core network, all through containers.**
+
 
 ```
 $ docker exec -it rfsim5g-oai-nr-ue /bin/bash
@@ -267,10 +266,7 @@ root@bb4d400a832d# ping -I oaitun_ue1 -c 2 192.168.72.135
 
 I was able to run without any problems.
 
-<aside>
-💡 This test is between the UE and an element outside the core. This proves that we can have communication between the elements of the network.
-
-</aside>
+**💡 This test is between the UE and an element outside the core. This proves that we can have communication between the elements of the network.**
 
 #### 3.2. Tests with the iperf server:
 
@@ -306,7 +302,7 @@ With this test, we used `iperf` to prove that there is indeed a data flow coming
 
 In docker-compose.yaml, we can configure these parameters with the following directives, being the volumes parameter, where the file with the UICC configuration (the sim card) is contained.
 
-![alt text](img/image-3.png)
+<img src="https://github.com/Surpr1se0/mosaic5G-docs/blob/main/img/image-3.png" alt="flexric" width="700">
 
 ## **Problems with Implementation**
 
