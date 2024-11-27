@@ -4,35 +4,31 @@ The FlexRIC is a component of the Mosaic5G project → with the objective of pro
 
 FlexRIC follows the Mosaic5G design principles to be multi-RAT, multi-vendor and multi-service.
 
-<aside>
+
 💡 Flexible RIC (RAN Inteligent controller) and E2 Agent SDK
 
-</aside>
 
-<div style="text-align: center;">
-  <img src="img/image-4.png" alt="descrição" width="500"/>
-</div>
+<img src="https://github.com/Surpr1se0/mosaic5G-docs/blob/main/img/image-4.png" alt="flexric" width="700">
 
 The RIC is a central component in the O-RAN architecture. It is designed to bring flexibility to the control of the Radio Access Network (RAN). So flexRIC is designed in such a way that developers and network operators can create custom software-defined RAN controllers.
 
 The E2 Agent SDK refers to the fact that it is also a Software Development Kit designed to facilitate the development of agents that use the E2 interface in the O-RAN architecture: 
 
-![alt text](img/image-5.png)
+<img src="https://github.com/Surpr1se0/mosaic5G-docs/blob/main/img/image-5.png" alt="flexric" width="700">
 
-<aside>
+
 💡 E2 Interface: standard connection that enables comms between the RIC and the RAN hardware (gNodeB’s or eNodeB).
 
-</aside>
 
 **Also, the RIC uses these E2 interfaces to monitor and control the RAN in real-time.**
 
-Adicionally we have the FlexCN, a separate component but with the same principles: SD-CN controller.
+Additionally we have the FlexCN, a separate component but with the same principles: SD-CN controller.
 
 ### Metrics and Features:
 
 Features by component and per service model: 
 
-![alt text](img/image-6.png)
+<img src="https://github.com/Surpr1se0/mosaic5G-docs/blob/main/img/image-6.png" alt="flexric" width="700">
 
 - KPM (Key Performance Metric): This metric refers to key performance parameters measured in cellular networks, such as throughput, latency, or packet loss.
 - RC (Radio Controller): The software component responsible for managing radio resources in the network, including frequency spectrum allocation and transmission power.
@@ -45,16 +41,11 @@ Features by component and per service model:
 
 **These are some of the RAN monitoring service models (examples):** 
 
-<div style="text-align: center;">
-  <img src="img/image-7.png" alt="descrição" width="500"/>
-</div>
-
+<img src="https://github.com/Surpr1se0/mosaic5G-docs/blob/main/img/image-7.png" alt="flexric" width="700">
 
 *Also, FlexRIC from a memory and storage stanpoint:*
 
-<div style="text-align: center;">
-  <img src="img/image-8.png" alt="descrição" width="300"/>
-</div>
+<img src="https://github.com/Surpr1se0/mosaic5G-docs/blob/main/img/image-8.png" alt="flexric" width="400">
 
 - Fine-grained monitoring (thanks to advanced service models)
 - Slicing control, traffic control, mobility control
@@ -64,10 +55,7 @@ Features by component and per service model:
 - Commmand line interface application
 - Built using C/C++ and Python with support for x64 Linux Systems
 
-<div style="text-align: center;">
-  <img src="img/image-9.png" alt="descrição" width="400"/>
-</div>
-
+<img src="https://github.com/Surpr1se0/mosaic5G-docs/blob/main/img/image-9.png" alt="flexric" width="400">
 
 # FlexRAN (SD-RAN):
 
@@ -78,16 +66,13 @@ As we already know, SDN or Software Defined Networking is one of the key technol
 - Easily implement new control functions
 - Dynamically adapt the control scheme to the network requirements
 
-<aside>
+
 💡 Essencially, what we look forward is a platform that can perform all these operations
 
-</aside>
 
 The **FlexRAN** platform is made up of two main components: FlexRAN Control Plane & FlexRAN Agent API. 
 
-<div style="text-align: center;">
-  <img src="img/image-10.png" alt="descrição" width="400"/>
-</div>
+<img src="https://github.com/Surpr1se0/mosaic5G-docs/blob/main/img/image-10.png" alt="flexric" width="400">
 
 The FlexRAN control is composed by a **Master Controller** connected to a number of **FlexRAN Agents -** one connected to each eNodeB. The FlexRAN Agent API acts as a southbound API → interface that connects and communicates with components that are lower in the hierarchy. 
 
@@ -102,7 +87,7 @@ On top we have a northbound API which allows RAN Apps to control and modify the 
 
 **Flow of operations:** 
 
-![alt text](/img/image-11.png)
+<img src="https://github.com/Surpr1se0/mosaic5G-docs/blob/main/img/image-11.png" alt="flexric" width="700">
 
 - **FlexRAN Agent**: This component collects statistics and notifications (protocol messages) from the underlying network or RAN. These messages contain essential data about the network's current state.
 - **RIB Updater**: The FlexRAN Agent sends the collected stats and notifications to the RIB Updater. The RIB Updater processes these inputs and generates the necessary updates for the RIB.
@@ -112,9 +97,7 @@ On top we have a northbound API which allows RAN Apps to control and modify the 
 
 RAN control applications can be developed both on the top of the RAN runtime and RTC SDK allowing to monitor, control and coordinate the state of RAN infrastructure. Such applications could vary from soft real-time application including monitoring that obtain statistics reporting to more sophisticated distributed applications that modify the state of the RAN in real-time (e.g. MAC scheduler). All the produced RAN data and APIs are open to be consumed by 3rd parties.
 
-<div style="text-align: center;">
-  <img src="image-12.png" alt="descrição" width="400"/>
-</div>
+<img src="https://github.com/Surpr1se0/mosaic5G-docs/blob/main/img/image-12.png" alt="flexric" width="400">
 
 - Plug & Play control apps
     - SDK for App-to-App and App-to-RAN
@@ -146,4 +129,4 @@ RAN control applications can be developed both on the top of the RAN runtime and
 
 **Protocol API:** 
 
-![alt text](img/image-13.png)
+<img src="https://github.com/Surpr1se0/mosaic5G-docs/blob/main/img/image-13.png" alt="flexric" width="700">
