@@ -38,22 +38,23 @@ https://github.com/xcp-ng/xenadmin
 
 **First Step:** Create a new storage unit
 
-<img src="https://github.com/Surpr1se0/mosaic5G-docs/blob/main/xcp-ng img/Screenshot_3.png" alt="flexric" width="500">
+<img src="https://github.com/Surpr1se0/mosaic5G-docs/blob/main/img/xcp-ng img/Screenshot_3.png" alt="flexric" width="500">
 
 
 **Second Step:** Configure storage
 
-<img src="https://github.com/Surpr1se0/mosaic5G-docs/blob/main/xcp-ng img/Screenshot_2.png" alt="flexric" width="500">
+<img src="https://github.com/Surpr1se0/mosaic5G-docs/blob/main/img/xcp-ng img/Screenshot_2.png" alt="flexric" width="500">
 
 
 **Third Step:** Import a new disk (this will be our . iso)
 
-<img src="https://github.com/Surpr1se0/mosaic5G-docs/blob/main/xcp-ng img/Screenshot_4.png" alt="flexric" width="500">
+<img src="https://github.com/Surpr1se0/mosaic5G-docs/blob/main/img/xcp-ng img/Screenshot_4.png" alt="flexric" width="500">
 
 
 **Fourth Step:** Drag and drop the .iso file
 
-<img src="https://github.com/Surpr1se0/mosaic5G-docs/blob/main/xcp-ng img/Screenshot_5.png" alt="flexric" width="500">
+<img src="https://github.com/Surpr1se0/mosaic5G-docs/blob/main/img/xcp-ng img/Screenshot_5.png" alt="flexric" width="500">
+
 
 ## Additional Steps:
 
