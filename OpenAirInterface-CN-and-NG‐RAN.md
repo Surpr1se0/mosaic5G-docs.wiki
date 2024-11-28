@@ -5,7 +5,6 @@
 ### 1. OAI-CN Deployment
 
 > 4GB memory, 8 processors, 25GB disk (15 used for CN) - [Ubuntu 22.04 LTS](https://releases.ubuntu.com/22.04/ubuntu-22.04.4-desktop-amd64.iso)
->
 
 #### Prerequisites
 
@@ -383,7 +382,11 @@ These were the steps followed to try to resolve or diagnose the problem:
 - Force recording a known DNS server in the `resolv.conf` file via `echo >` - also without success.
 - Try to run the simulation with a different version of Ubuntu - the rest of the components do not run
 
+
 ### Attempt #2:
+
+***
+
 
 - docker-compose.yaml, in the `ue` section, put the following, and restart the container.
 
@@ -438,3 +441,79 @@ iptables -A FORWARD -p icmp --icmp-type echo-request -j ACCEPT
 - `ip route` inside the `ue` container. Enable packet forwarding via ` sudo sysctl -w net.ipv4.ip_forward=1`. Configure NAT `sudo iptables -t nat -A POSTROUTING -o eth0 -j MASQUERADE`.
 
 - Still without positive results.
+
+### Attempt #3 - Fixed:
+
+***
+<img src="https://github.com/Surpr1se0/mosaic5G-docs/blob/main/img/problems/image.2.png" alt="flexric" width="500">
+
+Let's look at the architecture, but more specifically all of the connections.
+
+- `NR UE`: 12.1.1.1
+- `UPF`: 12.1.1.2
+    - 71.134 - *incoming* form demo_private.
+    - 72.134  - *connection* to  SGI e EXT-DN
+
+Let's check the pings:
+
+-  12.1.1.1 → 12.1.1.2 **Works**
+
+- From 12.1.1.1 → 192.168.72.134 **Works**
+
+Then: 
+
+- Ping *from* `NR-UE` → `EXT_DN` **Works**
+
+But: 
+
+- Ping *from* `NR-UE` → `Internet` **Does not Work**
+
+The `UPF` has **3** interfaces:
+
+- **ETH0**: connection to `demo_private`.
+- **ETH1**: connection to `demo_public` → *outwards* and `extdn`
+- **TUN0**: connection com o `UE`
+
+**💡According to the `UPF` container: all traffic that does not have a defined route is being sent by the `gw` `X.X71.129`, through the `eth0` interface.**
+
+If `UE` sends a ping to `google.com`: 
+
+<img src="https://github.com/Surpr1se0/mosaic5G-docs/blob/main/img/problems/image-3.png" alt="flexric" width="500">
+
+`UPF` gets:
+
+<img src="https://github.com/Surpr1se0/mosaic5G-docs/blob/main/img/problems/image-4.png" alt="flexric" width="500">
+
+
+In `ETH0` we can also see this: 
+
+<img src="https://github.com/Surpr1se0/mosaic5G-docs/blob/main/img/problems/image-5.png" alt="flexric" width="500">
+
+
+In `ETH1` we get:
+
+<img src="https://github.com/Surpr1se0/mosaic5G-docs/blob/main/img/problems/image.png" alt="flexric" width="500">
+
+
+**We don't see any traffic come trough...***
+
+With this said, insert the following commands:
+
+
+```bash
+ip route del default via 192.168.71.129 dev eth0
+ip route add 12.1.1.0/24 via 192.168.72.134 dev eth1
+```
+
+Fazer masquerade aos pacotes que vêm do UE, com destino ao ext-dn: 
+Masquerande incoming packets from the `UE` with destiny to `ext-dn`: 
+
+```bash
+sudo iptables -t nat -A POSTROUTING -s 12.1.1.0/24 -o eth1 -j MASQUERADE
+```
+
+Let's add the route, in the `UPF`, so tht everytime traffic not specified in the bellow networks get out by *default behaviour* in the `X.X.72.135`, which leads to `ext-dn`, through the correct interface:
+
+```bash
+ip route add default via 192.168.72.135 dev eth1
+```
