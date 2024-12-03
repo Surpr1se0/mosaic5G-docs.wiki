@@ -126,3 +126,73 @@ Our server's CPU is from a previous generation, we can check it using the comman
 > "Solved" using one of the snapshots created after configuring the OAI docker-compose and restoring the space.
 
 > Potentially, this problem may be caused by leaving the containers running
+
+***
+
+
+### Problem #3:
+
+- Lack of space in the VM
+
+A solution is to add a new disk, using the XenOrchestra virtual appliances. After creating the new disk (make sure you are using the correct *pool*) we can connect it to the VM and `sudo reboot` if the machine is on.
+
+- Run: `sudo ls /dev/xvd`
+  - With this we can see the new added disk and all of the available partitions. 
+- Additionally: `sudo lvscan`
+  - Check all of the logical volumes available in the system. You should only have one, that corresponds to the current used disk, or your main mount point.
+
+The main objective now is to add the new disk, that should correspond to **xvdb**, to the just now mentioned logical volume group **ubuntu-lv**. We will then expand that new logical volume to use the full available space of the 2 disks combined.
+
+```bash
+# use your secondary disk, in our case it's xvdb. This will initialize it as the disk of the physical volume
+sudo pvcreate /dev/xvdb
+
+>   Physical volume "/dev/xvdb" successfully created.
+
+# Check if the disk was really added
+sudo fdisk -l
+
+# Add the second disk
+sudo pvcreate /dev/xvdb
+
+# let's now see all of the physical volumes, sizes and info
+sudo pvs
+
+>   PV         VG        Fmt  Attr PSize   PFree
+  /dev/xvda3 ubuntu-vg lvm2 a--  <23.00g 11.50g
+  /dev/xvdb            lvm2 ---   20.00g 20.00g
+
+# Again, let's see all of the volume groups
+sudo vgscan
+
+>   Found volume group "ubuntu-vg" using metadata type lvm2
+
+# Now, we will add xvdb (our secondary disk - the new) to the volume group, in order to have more space in that volume group
+sudo vgextend ubuntu-vg /dev/xvdb
+
+>  Volume group "ubuntu-vg" successfully extended
+
+# list all available groups
+sudo vgs
+
+>   VG        #PV #LV #SN Attr   VSize  VFree
+  ubuntu-vg   2   1   0 wz--n- 42.99g <31.50g
+
+# we can also see the logical volumes and + info with: 
+sudo lvscan
+
+> ACTIVE            '/dev/ubuntu-vg/ubuntu-lv' [<11.50 GiB]
+
+# Finally, let's expand the logical volume ubuntu-vg/ubuntu-lv using all of the free space available in the associated volume group
+sudo lvextend -l +100%FREE /dev/ubuntu-vg/ubuntu-lv
+
+> Size of logical volume ubuntu-vg/ubuntu-lv changed from <11.50 GiB (2943 extents) to 42.99 GiB (11006 extents).
+
+# resizing the filesystem
+sudo resize2fs /dev/ubuntu-vg/ubuntu-lv
+
+# we can see the augmented space
+df -h
+
+> /dev/mapper/ubuntu--vg-ubuntu--lv   43G   11G   30G  27% /
+```
