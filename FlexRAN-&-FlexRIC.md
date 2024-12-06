@@ -142,10 +142,14 @@ Useful links used in the making of this tutorial:
 - [FlexRIC Integration](https://gitlab.eurecom.fr/oai/openairinterface5g/-/blob/develop/openair2/E2AP/README.md)
 - [docker-compose for FlexRIC](https://gitlab.eurecom.fr/oai/openairinterface5g/-/blob/develop/ci-scripts/yaml_files/5g_rfsimulator/docker-compose.yaml)
 - [docker-compose for 5G full-stack architecture](https://gitlab.eurecom.fr/oai/openairinterface5g/-/blob/develop/ci-scripts/yaml_files/5g_rfsimulator_flexric/docker-compose.yml)
+- [Configuration Files for gNB](https://gitlab.eurecom.fr/oai/openairinterface5g/-/blob/develop/ci-scripts/conf_files/gnb.sa.band78.106prb.rfsim.flexric.conf)
+- [Non-Official Tutorial](https://hackmd.io/@RaffieWinata/SyrHDsL1C?utm_source=preview-mode&utm_medium=rec)
 
 ## Pre-requisites
 
 As per stated in the official **FlexRic** documentation, the pre-requisites are:
+
+- Portainer should be used, not mandatory but highly recommended. Refer to Portainer Implementation in this [wiki page](./Portainer%20Implementation.md).
 - Cmake: at least `v3.22`
 
 - SWIG: at least `v4.1`
