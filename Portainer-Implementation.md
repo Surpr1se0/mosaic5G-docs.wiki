@@ -55,9 +55,9 @@ services:
     image: portainer/portainer-ce:latest
     ports:
       - 9005:9443
-      volumes:
-        - data:/data
-        - /var/run/docker.sock:/var/run/docker.sock
+     volumes:
+       - data:/data
+       - /var/run/docker.sock:/var/run/docker.sock
     restart: unless-stopped
 volumes:
   data:
