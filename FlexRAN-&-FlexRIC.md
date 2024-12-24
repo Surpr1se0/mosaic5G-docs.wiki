@@ -1,6 +1,6 @@
-# Introduction
+# FlexRIC
 
-The FlexRIC is a component of the Mosaic5G project → with the objective of providing an ecosystem of open source 4G/5G service platforms, towards Open RAN and Open CN: openness and interoperability between equipment from different vendors.
+The FlexRIC is a component of the OpenAirInterface project → with the objective of providing an ecosystem of open source 4G/5G service platforms, towards Open RAN and Open CN: openness and interoperability between equipment from different vendors.
 
 FlexRIC follows the Mosaic5G design principles to be multi-RAT, multi-vendor and multi-service.
 
@@ -12,7 +12,7 @@ FlexRIC follows the Mosaic5G design principles to be multi-RAT, multi-vendor and
 
 The RIC is a central component in the O-RAN architecture. It is designed to bring flexibility to the control of the Radio Access Network (RAN). So flexRIC is designed in such a way that developers and network operators can create custom software-defined RAN controllers.
 
-The E2 Agent SDK refers to the fact that it is also a Software Development Kit designed to facilitate the development of agents that use the E2 interface in the O-RAN architecture: 
+The E2 Agent SDK is a Software Development Kit designed to facilitate the development of agents that use the E2 interface in the O-RAN architecture: 
 
 <img src="https://github.com/Surpr1se0/mosaic5G-docs/blob/main/img/image-5.png" alt="flexric" width="700">
 
@@ -20,7 +20,7 @@ The E2 Agent SDK refers to the fact that it is also a Software Development Kit d
 💡 E2 Interface: standard connection that enables comms between the RIC and the RAN hardware (gNodeB’s or eNodeB).
 
 
-**Also, the RIC uses these E2 interfaces to monitor and control the RAN in real-time.**
+**Also, the RIC uses this E2 interface to monitor and control the RAN in real-time.**
 
 Additionally we have the FlexCN, a separate component but with the same principles: SD-CN controller.
 
@@ -52,25 +52,23 @@ Features by component and per service model:
 - Network store
 - Realtime down to sub ms
 - Extendable and plug-and-play service models
-- Commmand line interface application
+- Command line interface application
 - Built using C/C++ and Python with support for x64 Linux Systems
 
 <img src="https://github.com/Surpr1se0/mosaic5G-docs/blob/main/img/image-9.png" alt="flexric" width="400">
 
 # FlexRAN (SD-RAN):
 
-As we already know, SDN or Software Defined Networking is one of the key technologies in 5G and evolving mobile networks. These SDN principals are normally acoumpanied by: 
+As we already know, SDN or Software Defined Networking is one of the key technologies in 5G and evolving mobile networks. These SDN principals are normally accompanied by: 
 
 - Separation of control plane and data plane via a well defined API
-- Support for real-time control (essencial to many RAN operations)
+- Support for real-time control (essential to many RAN operations)
 - Easily implement new control functions
 - Dynamically adapt the control scheme to the network requirements
 
+💡 Essentially, what we look forward is a platform that can perform all these operations
 
-💡 Essencially, what we look forward is a platform that can perform all these operations
-
-
-The **FlexRAN** platform is made up of two main components: FlexRAN Control Plane & FlexRAN Agent API. 
+The **FlexRAN** platform , from the Mosaic5G platform is made up of two main components: FlexRAN Control Plane & FlexRAN Agent API. 
 
 <img src="https://github.com/Surpr1se0/mosaic5G-docs/blob/main/img/image-10.png" alt="flexric" width="400">
 
@@ -260,11 +258,11 @@ ctest -j8 --output-on-failure
 
 Description of the scripts:
 
-| **Comando**                          | **Componente**              | **Função**                                                                                  | **Descrição**                                                                                                       |
+| **Command**                          | **Component**              | **Function**                                                                                  | **Description**                                                                                                       |
 |--------------------------------------|-----------------------------|--------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------|
-| `./build/examples/ric/nearRT-RIC`    | near-RT RIC                 | Controlador near real-time para a RAN                                                     | Gere funções near real-time na rede, comunicando com agentes e xApps para recolher dados e aplicar políticas.       |
-| `./build/examples/emulator/agent/emu_agent_gnb` | Emulador de agente (gNB)    | Simula o comportamento de um gNB (gNodeB)                                                 | Representa uma estação base 5G, comunicando com o near-RT RIC para teste e desenvolvimento sem hardware físico.     |
-| `./build/examples/xApp/c/monitor/xapp_kpm_moni` | xApp (KPM Monitor)          | Recolha e análise de métricas de desempenho chave (Key Performance Metrics - KPM)          | Interage com o near-RT RIC para processar métricas enviadas pelos agentes, monitorizando desempenho da rede.        |
+| `./build/examples/ric/nearRT-RIC`    | near-RT RIC                 | Near real-time controller for the RAN                                                     | Manages real-time functions in the network, communicating with E2 Agents and xApps in order to retrieve data e apply policies.       |
+| `./build/examples/emulator/agent/emu_agent_gnb` | Agent Emulator (gNB)    | Simulates the behavior of a gNB                                                 | Represents a 5G BS, communicating with the near-RT RIC for testing and development without physical hardware.     |
+| `./build/examples/xApp/c/monitor/xapp_kpm_moni` | xApp (KPM Monitor)          | Retrieves and analyzes key performance metrics (KPMs)          | Interacts with the near-RT RIC in order to process metrics sent by the agents, monitoring the performance in the network.     |
 
 
 Different scripts are used for the different xAPPs, also containing different measurements: 
@@ -311,14 +309,14 @@ cd cmake_targets/
 
 # This process can take a long time, so don't panic and Ctrl+c out of the running script.
 ```
-| **Parâmetro**      | **Descrição**                                                                                           |
+| **Parameters**      | **Description**                                                                                           |
 |---------------------|-------------------------------------------------------------------------------------------------------|
-| `./build_oai`       | Script principal para construir o software OpenAirInterface (OAI).                                    |
-| `-I`                | Inicia a instalação das dependências necessárias antes de começar o processo de build.                |
-| `-w SIMU`           | Especifica o modo de construção para o simulador (**SIMU**).                                          |
-| `--gNB`             | Indica que o componente a ser construído é o **gNB** (gNodeB), a estação base para redes 5G.          |
-| `--build-e2`        | Ativa a construção com suporte ao protocolo **E2**, que é utilizado para comunicação com o near-RT RIC.|
-| `--ninja`           | Utiliza o sistema de construção **Ninja**, uma ferramenta rápida para gerenciamento de builds.         |
+| `./build_oai`       | Main script to build the OpenAirInterface software.                                    |
+| `-I`                | Starts the installation of the necessary dependencies before the build process.                |
+| `-w SIMU`           | Specifies the build mode for the simulator (**SIMU**).                                          |
+| `--gNB`             | Indicates that the component to be built is the **gNB** (gNodeB).          |
+| `--build-e2`        | Activates the build with support to protocol **E2**, used for the communication with the E2 Agent|
+| `--ninja`           | Uses the build with **Ninja**, a tool for the management of builds.         |
 
 💡**The usage of the `e2` flag is major, since it will be responsible for creating an E2-Agent compatible gNB**.
 
@@ -339,7 +337,7 @@ In **(1!)** we can see the different files used for the gNB startup:
 - `./nr-softmodem`
   - main binary file for the oai-gNB
 - `-O /home/admin/oai/openairinterface5g/ci-scripts/conf_files/gnb.sa.band78.106prb.rfsim.flexric.conf`
-  - the configurationf file specified for the gNB. In our case it is similar to the ones used in the `docker-compose` approach mentioned in latter wiki pages, but with a small adition: 
+  - the configuration file specified for the gNB. In our case it is similar to the ones used in the `docker-compose` approach mentioned in latter wiki pages, but with a small addition: 
   ```bash
   e2_agent = {
     near_ric_ip_addr = "192.168.70.150";
@@ -373,7 +371,7 @@ mkdir oai/bin && mkdir oai/etc && mkdir oai/flexric
 Inside the `oai/oai-gnb` folder we create the dockerfile for oai-gnb using `vim`: 
 
 ```yml
-# Instalar dependências necessárias
+# Install necessary dependencies
 RUN apt-get update && apt-get install -y \
     libpthread-stubs0-dev \
     libconfig-dev \
@@ -384,20 +382,20 @@ RUN apt-get update && apt-get install -y \
     iputils-ping \
     && apt-get clean
 
-# Copiar binários compilados
+# Copy compiled binaries
 COPY ./bin/nr-softmodem /opt/oai-gnb/bin/
 COPY ./etc /opt/oai-gnb/etc/
 
-# Copiar Service Models (SMs)
+# Copy the Service Models
 COPY ./flexric /usr/local/lib/flexric
 
-# Copiar a biblioteca libparams_libconfig.so
+# Copy the library libparams_libconfig.so
 COPY ./bin/libparams_libconfig.so /usr/local/lib/
 
-# Copiar outra biblioteca que gerou erro  xdddddd
+# Copy the remaining libraries
 COPY ./bin/ /usr/local/lib
 
-# Atualizar o LD_LIBRARY_PATH para incluir /usr/local/lib
+# Update the LD_LIBRARY_PATH to include /usr/local/lib
 ENV LD_LIBRARY_PATH="/usr/local/lib"
 ```
 
@@ -432,7 +430,7 @@ This should be more or less the structure of the folder:
     └── lib/        
 ``` 
 
-In order to build the docker container we use `sudo docker build -t oai-gnb:custom .` if you are inside of the folder. To run the container use: 
+In order to build the docker container we use `sudo docker build -t oai-gnb:custom .` if you are inside the folder. To run the container use: 
 
 ```bash 
 sudo docker run --rm -it --name oai-gnb \

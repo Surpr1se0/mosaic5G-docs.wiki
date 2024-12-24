@@ -1,5 +1,14 @@
 # Mosaic5G
 
+This documentation (more or less) tries to follow, for all the mechanisms and components of the 5G Network (and sometimes 4G LTE), this basic template: 
+  1. A small summary of what is the component
+  2. The last known update for the project repository
+  3. The key elements: not necessarily the sub-projects, but the main features, or main utilities or mechanisms inside the component
+  4. Required packages for the instantiation of the component
+  5. Supported OS and Kernel (with some recommended hardware settings, if mentioned)
+  6. Additional Comments
+
+
 ## 1. flexran-rtc
 
 ```md

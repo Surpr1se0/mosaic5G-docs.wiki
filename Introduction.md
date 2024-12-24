@@ -1,14 +1,6 @@
 # General Purpose
 
-The present Wiki results of the Readme.md available in the main project Folder, where originally, all of this information was contained. The following `readme's` tries to make sense of the numerous projects and subprojects that the current Mosaic5G project has as of today. We will approach the Mosaic5G repository available on Github and Gitlab and the OAI repository available only on Gitlab.
-
-It (more or less) tries to follow, for all the mechanisms and components of the 5G Network (and sometimes 4G LTE), this basic template: 
-  1. A small summary of what is the component
-  2. The last known update for the project repository
-  3. The key elements: not necessarily the sub-projects, but the main features, or main utilities or mechanisms inside the component
-  4. Required packages for the instantiation of the component
-  5. Supported OS and Kernel (with some recommended hardware settings, if mentioned)
-  6. Additional Comments
+The present Wiki results of the Readme.md available in the main project Folder, where originally, all of this information was contained. The following `readme's` tries to make sense of the numerous projects and Subprojects that the current Mosaic5G project has as of today. We will approach the Mosaic5G repository available on Github and Gitlab and the OAI repository available only on Gitlab.
 
 Some additional implementation tests, problems, and different attempts at implementation are also provided in these Docs.
 
