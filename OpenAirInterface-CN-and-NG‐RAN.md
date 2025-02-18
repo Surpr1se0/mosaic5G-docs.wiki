@@ -287,6 +287,10 @@ root@f239e31a0bd0:/# iperf -c 12.1.1.2 -u -i 1 -t 20 -b 500K
 
 With this test, we used `iperf` to prove that there is indeed a data flow coming from the external network to the UE device, in addition to that we were also able to communicate with a second UE, performing a simple ping.
 
+### 3. Full Stack w/FlexRIC:
+
+[Inserir]
+
 #### Additional notes:
 
 - We have to first ensure that the UE is recognized in our main network, especially in the database and AMF.
