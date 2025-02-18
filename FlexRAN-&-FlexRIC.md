@@ -462,3 +462,35 @@ vim /usr/local/etc/flexric/flexric.conf
 ```
 
 ## Docker-Compose Deployment
+
+For the deployment using a `docker-compose` file, we use the provided one, located in `cd openairinterface5g/ci-scripts/yaml_files/5g_rfsimulator_flexric/`.
+
+This docker file implements 3 elements: `flexric`, `oai-gnb`, and a `oai-nr-ue`: 
+
+In order to run the file use:
+
+```bash
+docker-compose up
+```
+
+Errors related to the creation of `rf5gsim-public-net` docker-network can ocurr. With some minor changes to the file, the docker runs:
+
+```yaml
+networks:
+    public_net:
+        driver: bridge
+        name: oai-cn5g-public-net
+        ipam:
+            config:
+                - subnet: 192.168.70.128/26
+        driver_opts:
+            com.docker-network.bridge.name: "rfsim5g-public"
+```
+
+The different containers will begin to startup. In order to run the different xApps tests one can use: 
+
+```bash
+docker exec -it flexric /bin/bash
+```
+
+To run the different executables inside the container, as we did previously, in [this step](#build-the-flexric-container). 
