@@ -289,7 +289,196 @@ With this test, we used `iperf` to prove that there is indeed a data flow coming
 
 ### 3. Full Stack w/FlexRIC:
 
-[Inserir]
+Using the tutorial from the FlexRAN & FlexRIC page, where we build a custom gNB, we will be using that same image in this tutorial, with some minor changes.
+
+The folder structure may have changed a little bit, but this is how it looks, as a reference, for this tutorial:
+
+```plaintext
+.docker-gnb/
+├── bin/          
+├── Dockerfile          # IMPORTANT
+├── docker-gnb/
+    ├── etc/  
+    ├── flexric/    
+├── etc/         
+    ├── gnb.conf/       # IMPORTANT
+    ├── gnb-cu.conf/    # IMPORTANT 
+    ├── gnb-du.conf/    # IMPORTANT
+    └── targets/        
+``` 
+
+We will also use the openairinterface docs, that we have used until now, in order to build the rest of the components - `AMF`, `SMF`, `UPF`, etc...
+
+First of all, we must take in account the IPs that we will use for the different elements and which IP they currently have, in the `oai-rf5gsim-public-net` address space:
+
+| Serviço      | Nome do Container        | IP               |
+|--------------|--------------------------|------------------|
+| MySQL        | rfsim5g-mysql             | 192.168.71.131   |
+| OAI AMF     | rfsim5g-oai-amf           | 192.168.71.132   |
+| OAI SMF     | rfsim5g-oai-smf           | 192.168.71.133   |
+| OAI UPF     | rfsim5g-oai-upf (public)  | 192.168.71.134   |
+| OAI UPF     | rfsim5g-oai-upf (traffic) | 192.168.72.134   |
+| OAI Ext-DN  | rfsim5g-oai-ext-dn        | 192.168.72.135   |
+| OAI gNB     | rfsim5g-oai-gnb           | 192.168.71.140   |
+| OAI NR-UE   | rfsim5g-oai-nr-ue         | 192.168.71.150   |
+
+
+A quick change to the `docker-compose.yml` must also be made. Navigate to `ci-scripts/yaml_files/5g_rfsimulator` and **delete the `depends on:` line** from the UE. The service must have this aspect after the changes:
+
+```yml
+      oai-nr-ue:
+        image: ${REGISTRY:-oaisoftwarealliance}/${NRUE_IMG:-oai-nr-ue}:${TAG:-develop}
+        container_name: rfsim5g-oai-nr-ue
+        cap_drop:
+            - ALL
+        cap_add:
+            - NET_ADMIN  # for interface bringup
+            - NET_RAW    # for ping
+        environment:
+            USE_ADDITIONAL_OPTIONS: -E --rfsim -r 106 --numerology 1 --uicc0.imsi 208990100001100 -C 3319680000 --rfsimulator.serveraddr 192.168.71.140 --log_config.global_log_options level,nocolor,time
+        networks:
+            public_net:
+                ipv4_address: 192.168.71.150
+        devices:
+             - /dev/net/tun:/dev/net/tun
+        volumes:
+            - ../../conf_files/nrue.uicc.yaml:/opt/oai-nr-ue/etc/nr-ue.yaml
+        healthcheck:
+            test: /bin/bash -c "pgrep nr-uesoftmodem"
+            interval: 10s
+            timeout: 5s
+            retries: 5
+``` 
+
+Next step is to make sure the `amf` and `gnb` have the same values for authentication in the network. Navigate to `5grfsimulator/mini_nonrf_config.yaml` and check for these values: 
+
+```yml
+  served_guami_list:
+    - mcc: 208
+      mnc: 99
+      amf_region_id: 01
+      amf_set_id: 001
+      amf_pointer: 01
+  plmn_support_list:
+    - mcc: 208
+      mnc: 99
+      tac: 0x0001
+``` 
+
+**💡 They must be the same as the values on the `gnb.conf`.**
+
+From where we can go to the `gnb.conf`, in order to alter the values:
+
+```plaintext
+
+    // Tracking area code, 0x0000 and 0xfffe are reserved values
+    tracking_area_code  =  1;
+
+    plmn_list = ({ mcc = 208; mnc = 99; mnc_length = 2; snssaiList = ({ sst = 1; }) });
+
+    nr_cellid = 12345678
+```
+
+And also configure the IPs, according to the `docker-compose.yml` file: 
+
+```plaintext
+    ////////// AMF parameters:
+    amf_ip_address = ({ ipv4 = "192.168.71.132"; });
+
+    NETWORK_INTERFACES :
+    {
+        GNB_IPV4_ADDRESS_FOR_NG_AMF              = "192.168.71.140";
+        GNB_IPV4_ADDRESS_FOR_NGU                 = "192.168.71.140";
+        GNB_PORT_FOR_S1U                         = 2152; # Spec 2152
+    };
+```
+
+Now we can go over to the gNB custom build folder, in our case: `home/admin/docker-gnb`, build the docker image, and start the docker: 
+
+```bash
+docker build -t oai-gnb .
+
+sudo docker run --rm -it --name oai-gnb --network rfsim5g-oai-public-net --ip 192.168.71.140 --device /dev/net/tun --cap-add=NET_ADMIN  -v ~/docker-gnb/etc/gnb.conf:/opt/oai-gnb/etc/gnb.conf -v ~/docker-gnb/flexric/flexric:/usr/local/lib/flexric oai-gnb -O /opt/oai-gnb/etc/gnb.conf -E --rfsim --log_config.global_log_options level,nocolor,time
+```
+Explanation for each parameter/flag is below: 
+
+| Parâmetro                                      | Descrição |
+|------------------------------------------------|-----------|
+| `--rm`                                        | Removes container when stopped. |
+| `--name oai-gnb`                              | Naming. |
+| `--network rfsim5g-oai-public-net`            | Connects to network `rfsim5g-oai-public-net`. |
+| `--ip 192.168.71.140`                         | Gives the container the IP. |
+| `--device /dev/net/tun`                       | Allows access for the tunnel device |
+| `--cap-add=NET_ADMIN`                         | ADMIN previleges |
+| `-v ~/docker-gnb/etc/gnb.conf:/opt/oai-gnb/etc/gnb.conf` | Configuration file mount point |
+| `-v ~/docker-gnb/flexric/flexric:/usr/local/lib/flexric` | Directory `flexric` mount point |
+| `oai-gnb`                                     | Specifies the image to be used |
+| `-O /opt/oai-gnb/etc/gnb.conf`                | Specifies the configuration folder. |
+| `-E`                                          | Logs |
+| `--rfsim`                                     | RF Simulator Mode |
+| `--log_config.global_log_options level,nocolor,time` | Global options for logs |
+
+**✔ This file can also be found in the projects repository under `gnb-config/gnb.conf`.**
+
+Build the network using the docker-compose.yml from `rfsimulator` folder and see the `amf` logs: 
+
+```bash
+docker-compose up -d mysql oai-amf oai-smf oai-upf oai-ext-dn
+
+docker logs rfsim5g-oai-amf
+```
+
+It is expect to show up a message of this type: 
+
+```plaintext
+$ docker logs rfsim5g-oai-amf
+[AMF] [amf_app] [info ] |----------------------------------------------------gNBs' information-------------------------------------------|
+[AMF] [amf_app] [info ] |    Index    |      Status      |       Global ID       |       gNB Name       |               PLMN             |
+[AMF] [amf_app] [info ] |      1      |    Connected     |         0x0       |         gnb-rfsim        |            208, 99             |
+[AMF] [amf_app] [info ] |----------------------------------------------------------------------------------------------------------------|
+```
+
+**You have successfully registered the gNB with the CN!**. Now, we need to integrate the FlexRIC. In order, open back up the `gnb.conf` file and add, at the bottom: 
+
+```plaintext
+e2_agent = {
+  near_ric_ip_addr = "192.168.71.155";
+  #sm_dir = "/path/where/the/SMs/are/located/"
+  sm_dir = "/usr/local/lib/flexric/"
+};
+```
+
+Using the same command as before, build back the container, and run. 
+
+Go to the folder `flexric/test/docker/ubuntu22/`, that you have cloned before in the tutorial of FlexRIC and build the FlexRIC image: 
+
+```plaintext
+docker build -t flexric:latest .
+
+docker run --rm -it --name flexric --network rfsim5g-oai-public-net --ip 192.168.71.155 flexric:latest /bin/bash	
+```
+
+We will start it under the same network as before, using the `--network` and `--ip` flags. Inside the container, you must also change the IP in which the FlexRIC runs, so head to: 
+
+```bash
+vim /usr/local/etc/flexric/flexric.conf
+
+# Change the IP to 192.168.71.155
+
+# Run the examples and NearRT RIC 
+./build/examples/ric/nearRT-RIC
+ 
+./build/examples/xApp/c/monitor/xapp_kpm_moni
+```
+
+Lastly, you can also run the UE, *if you have deleted the `depends on` directive*, using: 
+
+```bash
+docker-compose up -d oai-nr-ue
+```
+-------------------------------
+-------------------------------
+-------------------------------
 
 #### Additional notes:
 
