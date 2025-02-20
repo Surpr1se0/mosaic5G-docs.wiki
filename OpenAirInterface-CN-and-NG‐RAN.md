@@ -595,9 +595,147 @@ It should be pointing to the **DU**, which means - `192.168.71.141`:
             USE_ADDITIONAL_OPTIONS: -E --rfsim -r 106 --numerology 1 --uicc0.imsi 208990100001100 -C 3319680000 --rfsimulator.serveraddr  192.168.71.141 --log_config.global_log_options level,nocolor,time    # IN HERE!!!
 ```
 
-Now you are ready to run all of the containers and see the AMF register a new **CU**!
+✔ Now you are ready to run all of the containers and see the AMF register a new **CU**!
 
-###
+Finally, in order to run the `FlexRIC`, use:
+
+```bash
+docker run --rm -it --name flexric --network rfsim5g-oai-public-net --ip 192.168.71.155 flexric:latest /bin/bash
+
+# Followed by: 
+# change the config, with your prefered IP
+vim /usr/local/etc/flexric/flexric.conf
+
+# Run the RIC, as previously stated 
+./build/examples/ric/nearRT-RIC
+
+# And run some tests
+./build/examples/xApp/c/monitor/xapp_kpm_moni
+```
+
+### 5. UE and RAN Dissagregated Setup:
+
+In order to continue to use the Docker and a containerized setup of the 5G Network, we will use **Docker Swarms 🐳**. For more info on Swarms, fundamentals and how to setup basic swarms click this [link](https://docs.docker.com/engine/swarm/swarm-tutorial/).
+
+Fundamentally, we will use the **Swarm** to deploy **two** different machines, in the same network (10.3.3.0/16) and then an **overlay network**. This type of `virtual docker network` connects all of the services in the different machines of the swarm and the **swarm manager** assigns random addresses to the containers. 
+
+❌ **This is not the desired behaviour, because our 5G components have well defined IP addresses**
+
+✔ The temporary Fix is to **two overlay networks**, add the containers **manually** through `docker run` always specifying the IP address of such container and the network in which we will be adding the service. This way we are **addressing the services to a fixed IP inside a Swarm**.
+
+First, create a swarm. In our case we will be creating the swarm on the RAN machine: 
+
+```bash
+docker swarm init --advertise-addr 10.3.1.244
+```
+
+Copy and past the command generated in the second. It should look like this: 
+
+```bash
+
+    docker swarm join \
+    --token SWMTKN-1-49nj1cmql0jkz5s954yi3oex3nedyz0fb0xx14ie39trti4wxv-8vxv8rssmk743ojnwacrr2e7c \
+    192.168.99.100:2377
+```
+If this does not work, maybe there is a change your firewall is blocking the communications. Disable totally with `ufw disable` - only recomended if you are working in private areas or a private network, or disable for the specific ports used by swarms:
+
+```bash
+sudo ufw status
+sudo ufw allow 2377/tcp
+sudo ufw allow 7946/tcp
+sudo ufw allow 7946/udp
+sudo ufw allow 4789/udp
+sudo ufw reload
+```
+
+To confirm you have connection maybe telnet into the manager machine from the worker using `telnet [ip] 2377`. 
+
+Run `docker info` to see the current state of the Swarm. You should see 2 nodes. 
+
+After this we need to promote the worker to manager: 
+
+```bash
+docker node inspect
+
+# Copy and past the id of the worker
+
+docker node promote [id-of-the-worker]
+```
+
+Create both of the networks: 
+
+```bash
+docker network create \
+  --driver overlay \
+  --attachable \
+  --subnet=192.168.71.0/24 \	
+  rfsim5g-oai-public-net
+
+docker network create \
+  --driver overlay \
+  --attachable \
+  --subnet=192.168.72.0/24 \
+  rfsim5g-oai-traffic-net 
+```
+
+If you wish to run the UE *in the second machine* as a stack, create a new file called `docker-stack.yml` in the folder of `~openairinterface/ci-scripts/yaml_files/5grfsimulator/`: 
+
+```yaml
+
+services:
+  oai-nr-ue:
+    image: ${REGISTRY:-oaisoftwarealliance}/${NRUE_IMG:-oai-nr-ue}:${TAG:-develop}
+    deploy:
+      replicas: 1
+    networks:
+      - public_net
+    cap_add:
+      - NET_ADMIN
+      - SYS_ADMIN  
+    environment:
+      USE_ADDITIONAL_OPTIONS: "-E --rfsim -r 106 --numerology 1 --uicc0.imsi 208990100001100 -C 3319680000 --rfsimulator.serveraddr 192.168.71.140 --log_config.global_log_options level,nocolor,time"
+    volumes:
+      - ../../conf_files/nrue.uicc.yaml:/opt/oai-nr-ue/etc/nr-ue.yaml
+    healthcheck:
+      test: /bin/bash -c "pgrep nr-uesoftmodem"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    privileged: true
+
+networks:
+  public_net:	
+    external: true
+```
+
+And run: 
+
+```bash
+docker stack deploy -c docker-stack.yml oai
+```
+
+Alternatively, to run as a docker-compose file: 
+```bash
+sudo docker-compose up -d oai-nr-ue
+```
+
+In the gNB machine, just run the gNB monolitic or CU/DU. **At this time you have all of the components running in 2 different machines.
+
+```bash
+sudo docker run --rm -it     --name oai-gnb     --network rfsim5g-oai-public-net     --ip 192.168.71.140     --device /dev/net/tun     --cap-add=NET_ADMIN     -v ~/docker-gnb/etc/gnb.conf:/opt/oai-gnb/etc/gnb.conf     -v ~/docker-gnb/flexric/flexric:/usr/local/lib/flexric     oai-gnb     -O /opt/oai-gnb/etc/gnb.conf -E --rfsim --log_config.global_log_options level,nocolor,time
+```
+
+**Useful commands for Swarms**:
+
+```bash
+docker stack ps oai
+docker service ls
+docker network ls
+docker node promote [IP]
+docker node demote [IP]
+sudo docker swarm leave --force
+docker info | grep Swarm
+```
 
 -------------------------------
 -------------------------------
