@@ -480,7 +480,129 @@ docker-compose up -d oai-nr-ue
 -------------------------------
 -------------------------------
 
-#### Additional notes:
+### 4. Full Stack w/FlexRIC and CU/DU:
+
+In order to run the gNB withou the monolithic mode, OpenAirInterface provides configuration files that can be used without the need for recompiling the gNB with other flags. 
+
+The configuration files are located in `openairinterface5g/ci-scripts/conf_files/gnb-cu.sa.band78.106prb.conf` and `~/openairinterface5g/ci-scripts/conf_files/gnb-du.sa.band78.106prb.rfsim.conf`. 
+
+Different variants of these files are available, but we will be using these.
+
+Before making any changes, copy the configuration files to another location, in this case:
+
+```bash
+cp ~/openairinterface5g/ci-scripts/conf_files/gnb-du.sa.band78.106prb.rfsim.conf ~/docker-gnb/etc/gnb-du.conf
+```
+*Run this command to both of the files - CU and DU*.
+
+We can now make some changes, first start with the **CU**:
+
+```bash
+# Don't forget to check if these values match with the AMF.
+
+[...]
+plmn_list = ({ mcc = 208; mnc = 99; mnc_length = 2; snssaiList = ({ sst = 1, sd = 0xffffff }) });
+
+nr_cellid = 12345678;
+
+[...]
+# Local is the CU
+local_s_address = "192.168.71.140";
+
+# The Remote Address is the DU
+remote_s_address = "192.168.71.141";
+[...]
+
+#
+amf_ip_address = ({ ipv4 = "192.168.71.132"; });
+
+NETWORK_INTERFACES :
+
+GNB_IPV4_ADDRESS_FOR_NG_AMF              = "192.168.71.140";
+GNB_IPV4_ADDRESS_FOR_NGU                 = "192.168.71.140";
+GNB_PORT_FOR_S1U                         = 2152; # Spec 2152
+
+[...]
+
+# Add the e2_agent in order to comunicate with the FlexRIC
+e2_agent = {
+        near_ric_ip_addr = "192.168.71.155"
+        sm_dir="/usr/local/lib/flexric/"
+}
+```
+
+Now, for the **DU**:
+
+```bash
+# These also have to check.
+
+[...]
+plmn_list = ({ mcc = 208; mnc = 99; mnc_length = 2; snssaiList = ({ sst = 1, sd = 0xffffff }) });
+
+nr_cellid = 12345678;
+
+[...]
+# Local is the DU
+local_s_address = "192.168.71.141";
+
+# The Remote Address is the CU
+remote_s_address = "192.168.71.140";
+[...]
+
+#
+amf_ip_address = ({ ipv4 = "192.168.71.132"; });
+
+NETWORK_INTERFACES :
+
+GNB_IPV4_ADDRESS_FOR_NG_AMF              = "192.168.71.140";
+GNB_IPV4_ADDRESS_FOR_NGU                 = "192.168.71.140";
+GNB_PORT_FOR_S1U                         = 2152; # Spec 2152
+```
+
+The only thing missing is now to run both of the containers with different terminals, in order to see the logs: 
+
+**To run the CU:**
+```bash 
+sudo docker run --rm -it     --name oai-gnb-cu     --network rfsim5g-oai-public-net     --ip 192.168.71.140     --device /dev/net/tun     --cap-add=NET_ADMIN     -v ~/docker-gnb/etc/gnb-cu.conf:/opt/oai-gnb/etc/gnb.conf     -v ~/docker-gnb/flexric/flexric:/usr/local/lib/flexric     oai-gnb     -O /opt/oai-gnb/etc/gnb.conf -E --rfsim --log_config.global_log_options level,nocolor,time
+```
+
+**To run the DU:**
+```bash 
+sudo docker run --rm -it     --name oai-gnb-du     --network rfsim5g-oai-public-net     --ip 192.168.71.141     --device /dev/net/tun     --cap-add=NET_ADMIN     -v ~/docker-gnb/etc/gnb-du.conf:/opt/oai-gnb/etc/gnb.conf     -v ~/docker-gnb/flexric/flexric:/usr/local/lib/flexric     oai-gnb     -O /opt/oai-gnb/etc/gnb.conf -E --rfsim --log_config.global_log_options level,nocolor,time
+```
+
+You should see something like this: 
+
+```plaintext 
+64574.786349 [UTIL] I threadCreate() for TASK_GTPV1_U: creating thread (no affinity, default priority)
+64574.786234 [NR_RRC] I Accepting new CU-UP ID 3584 name gNB-Eurecom-CU (assoc_id -1)
+```
+
+Lastly, check the IP from the `UE`, located in the file `~/openairinterface/ci-scripts/yaml_files/5g_rfsimulator/docker-compose` in order to see if it is connected to the right IP address.
+
+It should be pointing to the **DU**, which means - `192.168.71.141`:
+
+```yaml
+    oai-nr-ue:
+        image: ${REGISTRY:-oaisoftwarealliance}/${NRUE_IMG:-oai-nr-ue}:${TAG:-develop}
+        container_name: rfsim5g-oai-nr-ue
+        cap_drop:
+            - ALL
+        cap_add:
+            - NET_ADMIN 
+            - NET_RAW   
+        environment:
+            USE_ADDITIONAL_OPTIONS: -E --rfsim -r 106 --numerology 1 --uicc0.imsi 208990100001100 -C 3319680000 --rfsimulator.serveraddr  192.168.71.141 --log_config.global_log_options level,nocolor,time    # IN HERE!!!
+```
+
+Now you are ready to run all of the containers and see the AMF register a new **CU**!
+
+###
+
+-------------------------------
+-------------------------------
+-------------------------------
+### Additional notes:
 
 - We have to first ensure that the UE is recognized in our main network, especially in the database and AMF.
 - The operator key, which identifies the AMF, must match the OPC that is in the UE.
