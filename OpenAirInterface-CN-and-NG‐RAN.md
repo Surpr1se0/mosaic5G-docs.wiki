@@ -921,6 +921,8 @@ docker run --rm -it --name flexric --network rfsim5g-oai-public-net --ip 192.168
 ./build/examples/emulator/agent/emu_agent_gnb_du
 ```
 
+In order to run 2 separate `E2 Agents`, put different ID's in the CU and DU, under the ``gnb-cu.conf`` and ``gnb-du.conf`` files
+
 Or alternatively, run the flexRIC using docker-compose:
 
 Lastly, to run all of this components, manually, you can also run this commands:
