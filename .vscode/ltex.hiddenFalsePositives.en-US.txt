@@ -1,0 +1,1 @@
+{"rule":"CAN_BACKUP","sentence":"^\\QDon't forget to backup the existing file of\\E$"}

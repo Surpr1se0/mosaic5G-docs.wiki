@@ -737,6 +737,288 @@ sudo docker swarm leave --force
 docker info | grep Swarm
 ```
 
+### 5. Full Disaggregated Setup:
+
+In order to run a full disaggregated setup, we need 3 different machines. We will be using the same scheme as the previous tutorial but running all the different docker-compose files in the 3 machines.
+
+- `VM01`: Core network and Swarm Manager
+- `VM02`: RAN
+- `VM03`: UE
+
+**In VM01:**
+
+```bash
+docker network create \
+  --driver=overlay \
+  --attachable \
+  --subnet=192.168.71.0/24 \
+  --gateway=192.168.71.1 \
+  rfsim5g-oai-public-net
+
+docker network create \
+  --driver=overlay \
+  --attachable \
+  --subnet=192.168.72.0/24 \
+  --gateway=192.168.72.1 \
+  rfsim5g-oai-traffic-net
+```
+
+Don't forget to backup the existing file of `docker-compose` before making these changes:
+
+```yaml
+# Delete all of the network info, gNB container and UE container and insert this:
+networks:
+    public_net:
+        name: rfsim5g-oai-public-net
+        external: true
+    traffic_net:
+        name: rfsim5g-oai-traffic-net
+        external: true
+```
+
+After this we can just run: 
+```bash
+docker compose up -d
+```
+
+**In VM02:**
+In here, almost no change is necessary. You can run the gNB in CU and DU mode using the commands previously exposed or alternatively you can create a docker compose of those commands. Just make sure you have the `oai-gnb` custom image created.
+
+```yaml
+version: '3.8'
+
+services:
+  oai-gnb-cu:
+    container_name: oai-gnb-cu
+    image: oai-gnb
+    privileged: true
+    devices:
+      - "/dev/net/tun"
+    cap_add:
+      - NET_ADMIN
+    volumes:
+      - ./gnb-cu.conf:/opt/oai-gnb/etc/gnb.conf
+      - ../flexric/flexric/:/usr/local/lib/flexric/
+    depends_on:
+      - oai-gnb-du
+    command: >
+      /opt/oai-gnb/bin/nr-softmodem -O /opt/oai-gnb/etc/gnb.conf --sa
+    networks:
+      rfsim5g-oai-public-net:
+        ipv4_address: 192.168.71.140
+
+  oai-gnb-du:
+    container_name: oai-gnb-du
+    image: oai-gnb
+    privileged: true
+    devices:
+      - "/dev/net/tun"
+    cap_add:
+      - NET_ADMIN
+    volumes:
+      - ./gnb-du.conf:/opt/oai-gnb/etc/gnb.conf
+      - ../flexric/flexric/:/usr/local/lib/flexric/
+    command: >
+      /opt/oai-gnb/bin/nr-softmodem -O /opt/oai-gnb/etc/gnb.conf --rfsim --sa -E
+    networks:
+      rfsim5g-oai-public-net:
+        ipv4_address: 192.168.71.141
+
+networks:
+    rfsim5g-oai-public-net:
+        name: rfsim5g-oai-public-net
+        external: true
+    rfsim5g-oai-traffic-net:
+        name: rfsim5g-oai-traffic-net
+        external: true
+```
+
+For the monolitic `gNB`:
+
+```yaml
+version: '3.8'
+
+services:
+  oai-gnb:
+    container_name: oai-gnb
+    image: oai-gnb
+    restart: unless-stopped
+    devices:
+      - "/dev/net/tun"
+    cap_add:
+      - NET_ADMIN
+    volumes:
+      - ./gnb.conf:/opt/oai-gnb/etc/gnb.conf
+      - ../flexric/flexric/:/usr/local/lib/flexric/
+    command: >
+      -O /opt/oai-gnb/etc/gnb.conf -E --rfsim --log_config.global_log_options level,nocolor,time
+    healthcheck:
+      test: /bin/bash -c "pgrep nr-softmodem"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      rfsim5g-oai-public-net:
+        ipv4_address: 192.168.71.140
+
+networks:
+    rfsim5g-oai-public-net:
+        name: rfsim5g-oai-public-net
+        external: true
+    rfsim5g-oai-traffic-net:
+        name: rfsim5g-oai-traffic-net
+        external: true
+```
+**✔ Note that these files are also available under the folder `oai-gnb/etc` in the repository files.**
+
+
+**In VM03:**
+
+In here we will run the `UE`. You can run the component manually, through a stack, or even through docker-compose:
+
+```yaml
+services:
+    oai-nr-ue:
+        image: ${REGISTRY:-oaisoftwarealliance}/${NRUE_IMG:-oai-nr-ue}:${TAG:-develop}
+        container_name: rfsim5g-oai-nr-ue
+        cap_drop:
+            - ALL
+        cap_add:
+            - NET_ADMIN  # for interface bringup
+            - NET_RAW    # for ping
+        environment:
+            USE_ADDITIONAL_OPTIONS: -E --rfsim -r 106 --numerology 1 --uicc0.imsi 208990100001100 -C 3319680000 --rfsimulator.serveraddr 192.168.71.141 --log_config.global_log_options level,nocolor,time
+        networks:
+            public_net:
+                ipv4_address: 192.168.71.150
+        devices:
+             - /dev/net/tun:/dev/net/tun
+        volumes:
+            - ../../conf_files/nrue.uicc.yaml:/opt/oai-nr-ue/etc/nr-ue.yaml
+        healthcheck:
+            test: /bin/bash -c "pgrep nr-uesoftmodem"
+            interval: 10s
+            timeout: 5s
+            retries: 5
+networks:
+    public_net:
+        name: rfsim5g-oai-public-net
+        external: true
+```
+
+Additionally, in order to run the FlexRIC, you can choose to have a different machine to run it, or just run it under the RAN machine. In this case we choose to run it in a different machine. All files are available in the `mosaic5G-docs/oai-gnb/flexric`:
+
+```bash
+docker build -t flexric:latest .
+
+docker run --rm -it --name flexric --network rfsim5g-oai-public-net --ip 192.168.71.155 flexric:latest /bin/bash	
+
+# Run the examples and NearRT RIC 
+./build/examples/ric/nearRT-RIC
+
+# Run the E2 Agents for CU and DU Separately
+./build/examples/emulator/agent/emu_agent_gnb_cu
+./build/examples/emulator/agent/emu_agent_gnb_du
+```
+
+Or alternatively, run the flexRIC using docker-compose:
+
+Lastly, to run all of this components, manually, you can also run this commands:
+
+- **mysql**
+
+```bash
+docker run -d --name rfsim5g-mysql \
+  --network rfsim5g-oai-public-net \
+  --ip 192.168.71.131 \
+  -e TZ=Europe/Paris \
+  -e MYSQL_DATABASE=oai_db \
+  -e MYSQL_USER=test \
+  -e MYSQL_PASSWORD=test \
+  -e MYSQL_ROOT_PASSWORD=linux \
+  -v $(pwd)/oai_db.sql:/docker-entrypoint-initdb.d/oai_db.sql \
+  -v $(pwd)/mysql-healthcheck.sh:/tmp/mysql-healthcheck.sh \
+  mysql:8.0
+```
+
+- **amf**
+
+```bash
+docker run -d --name rfsim5g-mysql \
+  --network rfsim5g-oai-public-net \
+  --ip 192.168.71.131 \
+  -e TZ=Europe/Paris \
+  -e MYSQL_DATABASE=oai_db \
+  -e MYSQL_USER=test \
+  -e MYSQL_PASSWORD=test \
+  -e MYSQL_ROOT_PASSWORD=linux \
+  -v $(pwd)/oai_db.sql:/docker-entrypoint-initdb.d/oai_db.sql \
+  -v $(pwd)/mysql-healthcheck.sh:/tmp/mysql-healthcheck.sh \
+  mysql:8.0
+```
+
+- **smf**
+
+```bash
+docker run -d --name rfsim5g-oai-smf \
+  --network rfsim5g-oai-public-net \
+  --ip 192.168.71.133 \
+  -e TZ=Europe/Paris \
+  -v $(pwd)/mini_nonrf_config.yaml:/openair-smf/etc/config.yaml \
+  oaisoftwarealliance/oai-smf:v2.0.0
+```
+
+- **upf**
+
+```bash
+docker run -d --name rfsim5g-oai-upf \
+  --network rfsim5g-oai-public-net \
+  --ip 192.168.71.134 \
+  -e TZ=Europe/Paris \
+  -v $(pwd)/mini_nonrf_config.yaml:/openair-upf/etc/config.yaml \
+  --cap-add NET_ADMIN --cap-add SYS_ADMIN \
+  --privileged \
+  oaisoftwarealliance/oai-upf:v2.0.0
+
+docker network connect --ip 192.168.72.134 rfsim5g-oai-traffic-net rfsim5g-oai-upf
+```
+
+- **ext-dn**
+
+```bash
+docker run -d --name rfsim5g-oai-ext-dn \
+  --network rfsim5g-oai-traffic-net \
+  --ip 192.168.72.135 \
+  --privileged \
+  --entrypoint "/bin/bash -c 'iptables -t nat -A POSTROUTING -o eth0 -j MASQUERADE; ip route add 12.1.1.0/24 via 192.168.72.134 dev eth0; sleep infinity'" \
+  oaisoftwarealliance/trf-gen-cn5g:focal
+```
+
+- **UE**
+
+```bash
+docker run -d --name rfsim5g-oai-nr-ue \
+  --network rfsim5g-oai-public-net\
+  --ip 192.168.71.150 \
+  --cap-drop ALL \
+  --cap-add NET_ADMIN \
+  --cap-add NET_RAW \
+  --device /dev/net/tun:/dev/net/tun \
+  --env USE_ADDITIONAL_OPTIONS="-E --rfsim -r 106 --numerology 1 --uicc0.imsi 208990100001100 -C 3319680000 --rfsimulator.serveraddr 192.168.71.140 --log_config.global_log_options level,nocolor,time" \
+  -v $(pwd)/../../conf_files/nrue.uicc.yaml:/opt/oai-nr-ue/etc/nr-ue.yaml \
+  --health-cmd "/bin/bash -c 'pgrep nr-uesoftmodem'" \
+  --health-interval 10s \
+  --health-timeout 5s \
+  --health-retries 5 \
+  oaisoftwarealliance/oai-nr-ue:develop
+```
+
+**gNB**:
+
+```bash
+sudo docker run --rm -it     --name oai-gnb     --network rfsim5g-oai-public-net     --ip 192.168.71.140     --device /dev/net/tun     --cap-add=NET_ADMIN     -v ~/docker-gnb/etc/gnb.conf:/opt/oai-gnb/etc/gnb.conf     -v ~/docker-gnb/flexric/flexric:/usr/local/lib/flexric     oai-gnb     -O /opt/oai-gnb/etc/gnb.conf -E --rfsim --log_config.global_log_options level,nocolor,time
+```
+
 -------------------------------
 -------------------------------
 -------------------------------
