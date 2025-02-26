@@ -1044,7 +1044,8 @@ In docker-compose.yaml, we can configure these parameters with the following dir
 
 First of all, it is recommended to download the images, especially `gnb` and `ue` directly to the latest tag instead of using the `development` tag.
 
-**Problem Definition #1:** After executing the `docker-compose up gnb` command, while in XenOrchestra, the following error occurs:
+### **Problem Definition #1:** 
+After executing the `docker-compose up gnb` command, while in XenOrchestra, the following error occurs:
 
 ```bash
 ===================================
@@ -1055,7 +1056,7 @@ No configuration file found: please mount to /opt/oai-gnb/etc/gnb.conf
 ```
 Essentially it states that the `gnb.conf` configuration file is not being found/mounted for the corresponding container as desired.
 
-### Resolution:
+#### Resolution:
 
 Essentially it said that the gnb.conf configuration file is not being found/mounted to the container as it should be
 
@@ -1081,9 +1082,10 @@ Resolution:
 
 ***
 
-**Problem Definition #2:** DNS cannot resolve addresses over the interface created by the OAI 5G deployment. Other than that, it works as expected. Despite this, it is possible to connect to digital interfaces and different networks, as evidenced in the tests mentioned above.
+### **Problem Definition #2:**
+ DNS cannot resolve addresses over the interface created by the OAI 5G deployment. Other than that, it works as expected. Despite this, it is possible to connect to digital interfaces and different networks, as evidenced in the tests mentioned above.
 
-### Attempt #1:
+#### Attempt #1:
 
 These were the steps followed to try to resolve or diagnose the problem:
 
@@ -1120,7 +1122,7 @@ These were the steps followed to try to resolve or diagnose the problem:
 - Try to run the simulation with a different version of Ubuntu - the rest of the components do not run
 
 
-### Attempt #2:
+#### Attempt #2:
 
 ***
 
@@ -1179,7 +1181,7 @@ iptables -A FORWARD -p icmp --icmp-type echo-request -j ACCEPT
 
 - Still without positive results.
 
-### Attempt #3 - Fixed:
+#### Attempt #3 - Fixed:
 
 ***
 <img src="https://github.com/Surpr1se0/mosaic5G-docs/blob/main/img/problems/image.2.png" alt="flexric" width="500">
@@ -1242,8 +1244,7 @@ ip route del default via 192.168.71.129 dev eth0
 ip route add 12.1.1.0/24 via 192.168.72.134 dev eth1
 ```
 
-Fazer masquerade aos pacotes que vêm do UE, com destino ao ext-dn: 
-Masquerande incoming packets from the `UE` with destiny to `ext-dn`: 
+Masquerade incoming packets from the `UE` with destiny to `ext-dn`: 
 
 ```bash
 sudo iptables -t nat -A POSTROUTING -s 12.1.1.0/24 -o eth1 -j MASQUERADE
@@ -1254,3 +1255,94 @@ Let's add the route, in the `UPF`, so tht everytime traffic not specified in the
 ```bash
 ip route add default via 192.168.72.135 dev eth1
 ```
+
+*** 
+
+### **Problem Definition #3:** 
+When running the disaggregated version of the architecture with gNB separated into CU and DU, the UE cannot be authenticated into the network, `oai-amf` docker logs show up as:
+
+```plaintext
+[UE] [ue] [info ] |    Index    |      Status      |       Global ID       |       UE Name       |               PLMN             |
+[UE] [ue] [info ] |      1      |    UNREGISTERED     |         0x0       |         ue-rfsim        |            208, 99             |
+```
+
+#### Attempt #1:
+
+
+### **Problem Definition #4:**
+The oai-gNB in a docker-compose does not run, showing this error:
+
+```plaintext
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3/dist-packages/compose/cli/main.py", line 81, in main
+    command_func()
+  File "/usr/lib/python3/dist-packages/compose/cli/main.py", line 203, in perform_command
+    handler(command, command_options)
+  File "/usr/lib/python3/dist-packages/compose/metrics/decorator.py", line 18, in wrapper
+    result = fn(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3/dist-packages/compose/cli/main.py", line 1186, in up
+    to_attach = up(False)
+                ^^^^^^^^^
+  File "/usr/lib/python3/dist-packages/compose/cli/main.py", line 1166, in up
+    return self.project.up(
+           ^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3/dist-packages/compose/project.py", line 697, in up
+    results, errors = parallel.parallel_execute(
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3/dist-packages/compose/parallel.py", line 108, in parallel_execute
+    raise error_to_reraise
+  File "/usr/lib/python3/dist-packages/compose/parallel.py", line 206, in producer
+    result = func(obj)
+             ^^^^^^^^^
+  File "/usr/lib/python3/dist-packages/compose/project.py", line 679, in do
+    return service.execute_convergence_plan(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3/dist-packages/compose/service.py", line 579, in execute_convergence_plan
+    return self._execute_convergence_recreate(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3/dist-packages/compose/service.py", line 499, in _execute_convergence_recreate
+    containers, errors = parallel_execute(
+                         ^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3/dist-packages/compose/parallel.py", line 108, in parallel_execute
+    raise error_to_reraise
+  File "/usr/lib/python3/dist-packages/compose/parallel.py", line 206, in producer
+    result = func(obj)
+             ^^^^^^^^^
+  File "/usr/lib/python3/dist-packages/compose/service.py", line 494, in recreate
+    return self.recreate_container(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3/dist-packages/compose/service.py", line 612, in recreate_container
+    new_container = self.create_container(
+                    ^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3/dist-packages/compose/service.py", line 330, in create_container
+    container_options = self._get_container_create_options(
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3/dist-packages/compose/service.py", line 921, in _get_container_create_options
+    container_options, override_options = self._build_container_volume_options(
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3/dist-packages/compose/service.py", line 960, in _build_container_volume_options
+    binds, affinity = merge_volume_bindings(
+                      ^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3/dist-packages/compose/service.py", line 1548, in merge_volume_bindings
+    old_volumes, old_mounts = get_container_data_volumes(
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3/dist-packages/compose/service.py", line 1579, in get_container_data_volumes
+    container.image_config['ContainerConfig'].get('Volumes') or {}
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+KeyError: 'ContainerConfig'
+```
+
+#### **Attempt #1:**
+
+
+### **Problem Definition #5:**
+The FlexRIC logs show the following when connecting to the CU and DU: 
+
+```plaintext
+[E2AP]: E2 SETUP-REQUEST rx from PLMN 208.99 Node ID 3584 RAN type ngran_gNB_CU
+nearRT-RIC: /flexric/src/lib/msg_hand/reg_e2_nodes.c:174: add_reg_e2_node: Assertion it_node == end_node && "Trying to add an already existing E2 Node"' failed.
+Aborted (core dumped)
+```
+
+#### **Attempt #1:**
