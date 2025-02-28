@@ -1266,7 +1266,9 @@ When running the disaggregated version of the architecture with gNB separated in
 [UE] [ue] [info ] |      1      |    UNREGISTERED     |         0x0       |         ue-rfsim        |            208, 99             |
 ```
 
-#### Attempt #1:
+#### Resolution:
+
+Firstly we thought that this problem could be derived from the fact that the UE was not being provisioned correctly in the SQL, AMF or SMF. This was disproven by the fact the AMF could receive all of the correct parameters of UE. What fixed this problem was ditching the **manual** implementation of the UE and CN, and using a `docker-compose` solution to instantiate the elements of the network.
 
 
 ### **Problem Definition #4:**
@@ -1333,8 +1335,9 @@ The oai-gNB in a docker-compose does not run, showing this error:
 KeyError: 'ContainerConfig'
 ```
 
-#### **Attempt #1:**
+#### **Solution**
 
+This problem happens when you use the docker-compose implementation without rebuilding the Docker Image previously referenced. It can generate this type of problem because the code/build is not present in the system and is being referenced by the `docker-compose` file.
 
 ### **Problem Definition #5:**
 The FlexRIC logs show the following when connecting to the CU and DU: 
@@ -1345,4 +1348,44 @@ nearRT-RIC: /flexric/src/lib/msg_hand/reg_e2_nodes.c:174: add_reg_e2_node: Asser
 Aborted (core dumped)
 ```
 
-#### **Attempt #1:**
+#### **Solution:**
+
+In order to start both nodes of the gNB in the FlexRIC we must add a different ID, inside the same PLMN to the `CU` and `DU` configurations. After making this small change, the FlexRIC receives both of the nodes correctly, not generating any errors.
+
+### Problem Definition #6: 
+
+```plaintext
+rfsim5g-oai-upf     | AddressSanitizer:DEADLYSIGNAL
+rfsim5g-oai-upf     | AddressSanitizer:DEADLYSIGNAL
+rfsim5g-oai-upf     | AddressSanitizer:DEADLYSIGNAL
+rfsim5g-oai-upf     | AddressSanitizer:DEADLYSIGNAL
+rfsim5g-oai-upf     | AddressSanitizer:DEADLYSIGNAL
+rfsim5g-oai-upf     | AddressSanitizer:DEADLYSIGNAL
+rfsim5g-oai-upf     | AddressSanitizer:DEADLYSIGNAL
+rfsim5g-oai-upf     | AddressSanitizer:DEADLYSIGNAL
+````
+
+This problem shows up normally after instantiating the `UPF`. Apparently it means that the process behind the `UPF` has sufered a crash due to a segmentation fault. This could be related to the build or code of the `UPF`, or even the IP address allocation inside the network being shared by the swarm nodes. 
+
+#### Solution: 
+
+These type of problems can happen when the components are started in the incorrect order, so adding the `depends_on` directive to the `docker-compose.yaml` file efficiently solves this problem.
+
+
+### Problem Definition #7: 
+```plaintext
+ERROR: for oai-gnb  Cannot start service oai-gnb: failed to create task for container: failed to create shim task: OCI runtime create failed: runc create failed: unable to start container process: error during container init: error mounting "/root/docker-gnb/etc/gnb.conf" to rootfs at "/opt/oai-gnb/etc/gnb.conf": create mountpoint for /opt/oai-gnb/etc/gnb.conf mount: cannot create subdirectories in "/var/lib/docker/overlay2/20239959ec090e62fbfbf19c8dbfa721ab5597059d7bf0b318958649bcc0b447/merged/opt/oai-gnb/etc/gnb.conf": not a directory: unknown: Are you trying to mount a directory onto a file (or vice-versa)? Check if the specified host path exists and is the expected type
+ERROR: Encountered errors while bringing up the project.
+```
+
+This error comes after instantiating the gNB, using the docker-compose, where we mounted the volumes using absolutes paths, instead of relative paths to the `docker-compose` file. Docker can generate errors like this when this happens.
+
+#### Solution: 
+
+```bash
+# Instead of using: 
+~/docker-gnb/etc/gnb.conf
+
+# Use: 
+../../etc/gnb.conf
+```
