@@ -1021,6 +1021,380 @@ docker run -d --name rfsim5g-oai-nr-ue \
 sudo docker run --rm -it     --name oai-gnb     --network rfsim5g-oai-public-net     --ip 192.168.71.140     --device /dev/net/tun     --cap-add=NET_ADMIN     -v ~/docker-gnb/etc/gnb.conf:/opt/oai-gnb/etc/gnb.conf     -v ~/docker-gnb/flexric/flexric:/usr/local/lib/flexric     oai-gnb     -O /opt/oai-gnb/etc/gnb.conf -E --rfsim --log_config.global_log_options level,nocolor,time
 ```
 
+### 6. Full Disaggregated Setup w/CUCP, CUUP and DU:
+
+In this setup we will be deploying these components: 
+- Core Network w/ an `AMF`, `SMF` and `UPF`
+- RAN w/ 3x `CUUP`, 1x `CUCP`, and 3x `DU`
+- 3x `UE`
+
+The `CU-CP `will connect to the `DUs` and `CU-CUs` in order to manage the `UEs`, manage signaling and mobility aspects while making their registration with the `CN` components, establishing the 3x PDUs sessions. 
+
+Use the `docker-compose` file located in `../yaml_files/5g_rfsimulator_e1`.
+
+We will be employing different networks than the last tutorials so go ahead and delete them using `docker network rm *name_of_network*`.
+
+We will be deploying the CNs in `VM01` while the RAN components in `VM02` and the UEs in `VM03`. Create the new networks using the `overlay type` in order to make them available to all of the nodes:
+
+```bash
+docker network create --driver overlay --attachable --subnet=192.168.71.128/26 rfsim5g-oai-core-net	
+
+docker network create --driver overlay --attachable --subnet=192.168.72.128/26 rfsim5g-oai-traffic-net
+
+docker network create --driver overlay --attachable --subnet=192.168.72.0/28 rfsim5g-oai-f1c-net
+
+docker network create --driver overlay --attachable --subnet=192.168.73.0/28 rfsim5g-oai-f1u-1-net
+
+docker network create --driver overlay --attachable --subnet=192.168.74.0/28 rfsim5g-oai-f1u-2-net
+
+docker network create --driver overlay --attachable --subnet=192.168.76.0/28 rfsim5g-oai-f1u-3-net
+
+docker network create --driver overlay --attachable --subnet=192.168.77.0/28 rfsim5g-oai-e1-net
+
+docker network create --driver overlay --attachable --subnet=192.168.78.0/28 rfsim5g-oai-ue-net
+
+docker network create --driver overlay --attachable --subnet=192.168.70.0/24 rfsim5g-oai-e2-net
+```
+
+Now change the `network` tags in the docker-compose file to match these newly created networks: 
+
+```yaml
+networks:
+  rfsim5g-oai-core-net:
+    name: rfsim5g-oai-core-net
+    external: true
+  rfsim5g-oai-traffic-net:
+    name: rfsim5g-oai-traffic-net
+    external: true
+  rfsim5g-oai-f1c-net:
+    name: rfsim5g-oai-f1c-net
+    external: true
+  rfsim5g-oai-f1u-1-net:
+    name: rfsim5g-oai-f1u-1-net
+    external: true
+  rfsim5g-oai-f1u-2-net:
+    name: rfsim5g-oai-f1u-2-net
+    external: true
+  rfsim5g-oai-f1u-3-net:
+    name: rfsim5g-oai-f1u-3-net
+     external: true
+  rfsim5g-oai-e1-net:
+    name: rfsim5g-oai-e1-net
+    external: true
+  rfsim5g-oai-ue-net:
+    name: rfsim5g-oai-ue-net
+    external: true
+```
+
+Finally, remove the `cap_drop` directives on all of the containers in order to install debuging packages if needed.
+
+After this, you should be able to deploy the different components in the correct machines:
+
+```bash
+docker-compose up -d mysql oai-amf oai-smf oai-upf
+docker-compose ps -a
+```
+
+Check w/ portainer or `docker ps -a` if the containers are healthy, and then run the RAN components: 
+
+```bash
+docker-compose up -d oai-cucp oai-cuup{,2,3} oai-du{,2,3}
+```
+
+<details>
+<summary>This should be the output of the logs for the CUCP, CUUP and DU, respectively</summary>
+
+```console
+----------------CUCP---------------
+[...]
+18535.139811 [RRC] I Accepting new CU-UP ID 3585 name gNB-OAI (assoc_id 257)
+18535.425744 [RRC] I Accepting new CU-UP ID 3584 name gNB-OAI (assoc_id 260)
+18535.425757 [RRC] I Accepting new CU-UP ID 3586 name gNB-OAI (assoc_id 261)
+18535.669733 [NR_RRC] I Received F1 Setup Request from gNB_DU 3585 (du-rfsim) on assoc_id 263
+18535.669814 [RRC] I Accepting DU 3585 (du-rfsim), sending F1 Setup Response
+18536.066417 [NR_RRC] I Received F1 Setup Request from gNB_DU 3586 (du-rfsim) on assoc_id 265
+18536.066476 [RRC] I Accepting DU 3586 (du-rfsim), sending F1 Setup Response
+18536.135581 [NR_RRC] I Received F1 Setup Request from gNB_DU 3584 (du-rfsim) on assoc_id 267
+18536.135650 [RRC] I Accepting DU 3584 (du-rfsim), sending F1 Setup Response
+
+----------------CUUP---------------
+[...]
+122690.500374 [GTPU] I Initializing UDP for local address 192.168.73.2 with port 2153
+122690.500406 [GTPU] I Created gtpu instance id: 96
+122690.500413 [GTPU] I Configuring GTPu address : 192.168.71.161, port : 2152
+122690.500414 [GTPU] I Initializing UDP for local address 192.168.71.161 with port 2152
+122690.500420 [GTPU] I Created gtpu instance id: 97
+
+----------------DU---------------
+[...]
+18626.446953 [NR_MAC] I Frame.Slot 128.0
+
+18629.151076 [NR_MAC] I Frame.Slot 256.0
+```
+</details>
+
+After, you can finally start up the UEs: 
+```bash
+docker compose up -d oai-nr-ue{,2,3}
+```
+
+<details>
+<summary>This should be the output:</summary>
+
+```console
+[...]
+18758.176149 [NR_RRC] I rrcReconfigurationComplete Encoded 10 bits (2 bytes)
+18758.176153 [NR_RRC] I  Logical Channel UL-DCCH (SRB1), Generating RRCReconfigurationComplete (bytes 2)
+18758.176154 [NAS] I [UE 0] Received NAS_CONN_ESTABLI_CNF: errCode 1, length 87
+18758.176455 [OIP] I Interface oaitun_ue1 successfully configured, ip address 12.1.1.3, mask 255.255.255.0 broadcast address 12.1.1.255
+```
+</details>
+
+For the final test, attempt to ping the UPF from the UE using the oaitun (tunnel) interface: 
+
+```bash 
+docker exec -it rfsim5g-oai-nr-ue /bin/bash
+ping -I oaitun_ue1 12.1.1.1
+```
+
+### 7. Full Disaggregated Setup w/CUCP, CUUP and DU + FlexRIC:
+
+In order to insert the `FlexRIC` into the network, all of the RANs components must be compatible with an E2 Agent. We will need to build a custom image of the CUUP as we did before.
+
+While compiling the gNB the executables and binaries of the CUUP will be also compiled:
+
+```bash
+cd openairinterface5g
+
+# to compile the project we use:
+cd cmake_targets/
+
+./build_oai -I --install-optional-packages -w SIMU --gNB --build-e2 --ninja
+```
+And now, let's start the CUUP in order to see if it has been sucessfull: 
+
+```bash
+# in here we can see the CUUP files
+cd openairinterface5g/cmake_targets/ran_build/build/
+
+# extra dependencies may be needed:
+sudo apt-get install build-essential cmake ninja-build libpthread-stubs0-dev libconfig-dev libmnl-dev libsctp-dev iproute2 net-tools iputils-ping
+
+# let's run the CUUP
+sudo ./nr-cuup -O /home/admin/oai/openairinterface5g/ci-scripts/conf_files/gnb-cuup.sa.f1.conf --rfsim -E
+```
+
+If it runs, add this to the configuration file (`gnb-cuup.sa.f1.conf`):
+
+```yaml
+e2_agent = {
+  near_ric_ip_addr = "192.168.70.150";
+  #sm_dir = "/path/where/the/SMs/are/located/"
+  sm_dir = "/usr/local/lib/flexric/"
+};
+```
+
+You can also check for messages in the logs containing `e2-agent` using `grep e2` - these can indicate if the CUUP is now compatible with E2 Agents.
+
+Let's now make a folder to contain all of the used build files to run the docker image of `docker-cuup`: 
+
+```bash
+mkdir docker-cuup & cd docker-cuup
+mkdir bin & mkdir bin/lib
+mkdir etc & mkdir etc/targets
+mkdir flexric
+vim Dockerfile
+```
+In the dockerfile insert: 
+
+````yaml
+FROM ubuntu:24.04
+
+# Install necessary dependencies
+RUN apt-get update && apt-get install -y \
+    libpthread-stubs0-dev \
+    libconfig-dev \
+    libmnl-dev \
+    libsctp-dev \
+    iproute2 \
+    net-tools \
+    iputils-ping \
+    vim \
+    && apt-get clean
+
+# Copy compiled binaries
+COPY ./bin/nr-cuup /opt/oai-gnb/bin/
+COPY ./etc/ /opt/oai-gnb/etc/
+
+# Copy Service Models (SMs)
+COPY ./flexric /usr/local/lib/flexric
+
+# Copy libparams_libconfig.so
+COPY ./bin/libparams_libconfig.so /usr/local/lib/
+
+# Other libraries
+COPY ./bin/lib/ /usr/local/lib
+
+# Update LD_LIBRARY_PATH to include /usr/local/lib
+ENV LD_LIBRARY_PATH="/usr/local/lib"
+
+# Define Entrypoint
+ENTRYPOINT ["/opt/oai-gnb/bin/nr-cuup"]
+````
+With this we have a sense of the necessary files to copy:
+
+```bash
+cd docker-cuup
+
+cp ~/openairinterface5g/ci-scripts/conf_files/gnb-cucp.sa.f1.conf etc/
+cp ~/openairinterface5g/ci-scripts/conf_files/gnb-du.sa.... /etc
+cp ~/openairinterface5g/ci-scripts/conf_files/gnb-cu.sa.... /etc
+
+cp -r ~/openairinterface5g/targets/* etc/targets/
+
+cp -r ~/openairinterface5g/cmake_targets/ran_build/build/* bin/
+
+mv * lib
+
+cd bin/
+
+mv lib/libparams_libconfig .
+mv lib/librfsimulator.so .
+mv lib/nr-cuup .
+
+cd ..
+
+cp -r ~/docker-gnb/flexric/* ~/docker-cuup/flexric
+
+cd ~/docker-cuup
+```
+
+Let's now build the image: 
+```bash
+docker build -t oai-cuup:latest .
+```
+
+Don't forget to the add the flexric directive to the conf.files: 
+
+```conf
+e2_agent = {
+  near_ric_ip_addr = "192.168.70.150";
+  #sm_dir = "/path/where/the/SMs/are/located/"
+  sm_dir = "/usr/local/lib/flexric/"
+};
+```
+
+And run it: 
+```bash
+sudo docker run --rm -it --name oai-cuup --network rfsim5g-oai-core-net  -v ~/docker-cuup/etc/gnb-cuup.sa.f1.conf:/opt/oai-gnb/etc/gnb.conf  -v ~/docker-cuup/flexric/flexric:/usr/local/lib/flexric oai-cuup:latest -O /opt/oai-gnb/etc/gnb.conf -E --rfsim
+```
+
+In order to run all of the components inside a docker-compose, we use the `docker-compose` file used in the previous tutorial, but with slight changes:
+
+```yaml
+services:
+  oai-cucp:
+    image: oai-gnb
+    container_name: rfsim5g-oai-cucp
+    cap_add:
+      - NET_ADMIN
+      - SYS_ADMIN
+    networks:
+      rfsim5g-oai-core-net:
+        ipv4_address: 192.168.71.150
+      rfsim5g-oai-f1c-net:
+        ipv4_address: 192.168.72.2
+      rfsim5g-oai-e1-net:
+        ipv4_address: 192.168.77.2
+      rfsim5g-oai-e2-net:
+        ipv4_address: 192.168.70.156
+    command: >
+      /opt/oai-gnb/bin/nr-softmodem -O /opt/oai-gnb/etc/gnb.conf -E --log_config.global_log_options level,nocolor,time --gNBs.[0].E1_INTERFACE.[0].ipv4_cucp 192.168.77.2 --gNBs.[0].local_s_address 192.168.72.2
+    volumes:
+      - ./gnb-cucp.sa.f1.conf:/opt/oai-gnb/etc/gnb.conf
+      - ../flexric/flexric/:/usr/local/lib/flexric/
+
+  oai-cuup:
+    image: oai-cuup
+    container_name: rfsim5g-oai-cuup
+    cap_add:
+      - NET_ADMIN
+      - SYS_ADMIN
+    depends_on:
+      - oai-cucp
+    networks:
+      rfsim5g-oai-core-net:
+        ipv4_address: 192.168.71.161
+      rfsim5g-oai-f1u-1-net:
+        ipv4_address: 192.168.73.2
+      rfsim5g-oai-e1-net:
+        ipv4_address: 192.168.77.3
+      rfsim5g-oai-e2-net:
+        ipv4_address: 192.168.70.153
+    volumes:
+      - ./gnb-cuup.sa.f1.conf:/opt/oai-gnb/etc/gnb.conf
+      - ../flexric/flexric/:/usr/local/lib/flexric/
+    command: >
+      /opt/oai-gnb/bin/nr-cuup -O /opt/oai-gnb/etc/gnb.conf -E --rfsim --log_config.global_log_options level,nocolor,time --gNBs.[0].E1_INTERFACE.[0].ipv4_cucp 192.168.77.2 --gNBs.[0].E1_INTERFACE.[0].ipv4_cuup 192.168.77.3 --gNBs.[0].local_s_address 192.168.73.2 --gNBs.[0].remote_s_address 127.0.0.1
+
+  oai-du:
+    container_name: rfsim5g-oai-du
+    image: oai-gnb
+    privileged: true
+    cap_add:
+      - NET_ADMIN
+      - SYS_ADMIN
+    volumes:
+      - ./gnb-du.sa.band78.106prb.rfsim.conf:/opt/oai-gnb/etc/gnb.conf
+      - ../flexric/flexric/:/usr/local/lib/flexric/
+    command: >
+      /opt/oai-gnb/bin/nr-softmodem -O /opt/oai-gnb/etc/gnb.conf -E --rfsim --log_config.global_log_options level,nocolor,time --MACRLCs.[0].local_n_address 192.168.72.3 --MACRLCs.[0].remote_n_address oai-cucp --MACRLCs.[0].local_n_address_f1u 192.168.73.3
+    networks:
+      rfsim5g-oai-f1c-net:
+        ipv4_address: 192.168.72.3
+      rfsim5g-oai-f1u-1-net:
+        ipv4_address: 192.168.73.3
+      rfsim5g-oai-ue-net:
+        ipv4_address: 192.168.78.2
+      rfsim5g-oai-e2-net:
+        ipv4_address: 192.168.70.151
+
+networks:
+  rfsim5g-oai-core-net:
+    external: true
+    name: rfsim5g-oai-core-net
+  rfsim5g-oai-traffic-net:
+    external: true
+    name: rfsim5g-oai-traffic-net
+  rfsim5g-oai-f1c-net:
+    external: true
+    name: rfsim5g-oai-f1c-net
+  rfsim5g-oai-f1u-1-net:
+    external: true
+    name: rfsim5g-oai-f1u-1-net
+  rfsim5g-oai-f1u-2-net:
+    external: true
+    name: rfsim5g-oai-f1u-2-net
+  rfsim5g-oai-f1u-3-net:
+    external: true
+    name: rfsim5g-oai-f1u-3-net
+  rfsim5g-oai-e1-net:
+    external: true
+    name: rfsim5g-oai-e1-net
+  rfsim5g-oai-ue-net:
+    external: true
+    name: rfsim5g-oai-ue-net
+  rfsim5g-oai-e2-net:
+    external: true
+    name: rfsim5g-oai-e2-net
+```
+
+Now we can simply run: 
+```bash
+docker-compose up -d oai-cucp oai-cuup oai-du
+```
+And wait for the containers to be healthy, before running the flexric
+
 -------------------------------
 -------------------------------
 -------------------------------
