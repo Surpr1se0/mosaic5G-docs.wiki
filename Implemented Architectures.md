@@ -2,11 +2,11 @@
 
 This page contains all of the information regarding the configuration, customization and configuration of the OpenAirInterface into several architectures. Additionally, configuration files may be referenced from the main repository of this wiki pages.
 
-# OAI-CN Service Deployment
+# 1. OAI-CN Service Deployment
 
 > Requirements: 4GB memory, 8 processors, 25GB disk (15 used for CN) - [Ubuntu 22.04 LTS](https://releases.ubuntu.com/22.04/ubuntu-22.04.4-desktop-amd64.iso)
 
-## Config Files:
+## Config Files
 
 Download the configuration files from: `https://gitlab.eurecom.fr/oai/openairinterface5g/-/archive/develop/openairinterface5g-develop.zip?path=doc/tutorial_resources/oai-cn5g.`
 
@@ -23,19 +23,19 @@ mv ~/openairinterface5g-develop-doc-tutorial_resources-oai-cn5g/doc/tutorial_res
 rm -r ~/openairinterface5g-develop-doc-tutorial_resources-oai-cn5g ~/oai-cn5g.zip
 ```
 
-## Starting services:
+## Starting services
 
 ```bash
 cd ~/oai-cn5g
 docker compose up -d
 ```
 
-# Full-Stack Docker Implementation
+# 2. Full-Stack Docker Implementation
 
 > 4GB of memory, 8 processors, 20GB of disk - [Ubuntu 22.04 LTS](https://releases.ubuntu.com/22.04/ubuntu-22.04.4-desktop-amd64.iso). Implementation of AMF, SMF, UPF = Core. gNB and EU.
 
 
-## Pull the different Images:
+## Pull the different Images
 
 This step is optional, as we *up* the different containers they will fetch the corresponding images. Even so, we do:
 
@@ -49,7 +49,7 @@ $ docker pull oaisoftwarealliance/oai-gnb:develop
 $ docker pull oaisoftwarealliance/oai-nr-ue:develop
 ```
 
-## Core Deployment:
+## Core Deployment
 
 ```bash
 cd ci-scripts/yaml_files/5g_rfsimulator
@@ -58,7 +58,7 @@ docker-compose up -d mysql oai-amf oai-smf oai-upf oai-ext-dn
 
 By doing this, we are also creating virtual networks that allow communication between different containers. If we do `ifconfig`, we can see that we have two networks - **rfsim5g-traffic & rfsim5g-public:** virtual public network used by containers, and the network used by containers to manage data traffic - this is between the core components for example.
 
-## gNB deployment:
+## gNB deployment
 
 **💡 Essentially we are using the **RF Simulator mode here,** this because the radio frequencies, signals and radio channel conditions are being simulated instead of using the same radio hardware (*solves the problem you had of not having the physical equipment .*)**
 
@@ -105,7 +105,7 @@ docker exec -it rfsim5g-oai-nr-ue2 /bin/bash
 root@bb4d400a832d:/opt/oai-nr-ue# ifconfig
 ```
 
-## Internet connectivity Tests:
+## Internet connectivity Tests
 
 <img src="https://github.com/Surpr1se0/mosaic5G-docs/blob/main/img/image-2.png" alt="flexric" width="700">
 
@@ -151,7 +151,7 @@ root@f239e31a0bd0:/# iperf -c 12.1.1.2 -u -i 1 -t 20 -b 500K
 
 With this test, we used `iperf` to prove that there is indeed a data flow coming from the external network to the UE device, in addition to that we were also able to communicate with a second UE, performing a simple ping.
 
-# Full Stack w/FlexRIC:
+# 3. Full Stack w/FlexRIC
 
 Using the tutorial from the FlexRAN & FlexRIC page, where we build a custom gNB, we will be using that same image in this tutorial, with some minor changes.
 
@@ -344,7 +344,7 @@ docker-compose up -d oai-nr-ue
 -------------------------------
 -------------------------------
 
-# Full Stack w/FlexRIC and CU/DU:
+# 4. Full Stack w/FlexRIC and CU/DU
 
 In order to run the gNB withou the monolithic mode, OpenAirInterface provides configuration files that can be used without the need for recompiling the gNB with other flags. 
 
@@ -477,13 +477,13 @@ vim /usr/local/etc/flexric/flexric.conf
 ./build/examples/xApp/c/monitor/xapp_kpm_moni
 ```
 
-# UE and RAN Dissagregated Setup:
+# 5. UE and RAN Disaggregated Setup
 
 In order to continue to use the Docker and a containerized setup of the 5G Network, we will use **Docker Swarms 🐳**. For more info on Swarms, fundamentals and how to setup basic swarms click this [link](https://docs.docker.com/engine/swarm/swarm-tutorial/).
 
 Fundamentally, we will use the **Swarm** to deploy **two** different machines, in the same network (10.3.3.0/16) and then an **overlay network**. This type of `virtual docker network` connects all of the services in the different machines of the swarm and the **swarm manager** assigns random addresses to the containers. 
 
-❌ **This is not the desired behaviour, because our 5G components have well defined IP addresses**
+❌ **This is not the desired behavior, because our 5G components have well-defined IP addresses**
 
 ✔ The temporary Fix is to **two overlay networks**, add the containers **manually** through `docker run` always specifying the IP address of such container and the network in which we will be adding the service. This way we are **addressing the services to a fixed IP inside a Swarm**.
 
@@ -501,7 +501,7 @@ Copy and past the command generated in the second. It should look like this:
     --token SWMTKN-1-49nj1cmql0jkz5s954yi3oex3nedyz0fb0xx14ie39trti4wxv-8vxv8rssmk743ojnwacrr2e7c \
     192.168.99.100:2377
 ```
-If this does not work, maybe there is a change your firewall is blocking the communications. Disable totally with `ufw disable` - only recomended if you are working in private areas or a private network, or disable for the specific ports used by swarms:
+If this does not work, maybe there is a change your firewall is blocking the communications. Disable totally with `ufw disable` - only recommended if you are working in private areas or a private network, or disable for the specific ports used by swarms:
 
 ```bash
 sudo ufw status
@@ -583,25 +583,15 @@ Alternatively, to run as a docker-compose file:
 sudo docker-compose up -d oai-nr-ue
 ```
 
-In the gNB machine, just run the gNB monolitic or CU/DU. **At this time you have all of the components running in 2 different machines.
+In the gNB machine, just run the gNB monolithic or CU/DU. **At this time you have all of the components running in 2 different machines.
 
 ```bash
 sudo docker run --rm -it     --name oai-gnb     --network rfsim5g-oai-public-net     --ip 192.168.71.140     --device /dev/net/tun     --cap-add=NET_ADMIN     -v ~/docker-gnb/etc/gnb.conf:/opt/oai-gnb/etc/gnb.conf     -v ~/docker-gnb/flexric/flexric:/usr/local/lib/flexric     oai-gnb     -O /opt/oai-gnb/etc/gnb.conf -E --rfsim --log_config.global_log_options level,nocolor,time
 ```
 
-**Useful commands for Swarms**:
 
-```bash
-docker stack ps oai
-docker service ls
-docker network ls
-docker node promote [IP]
-docker node demote [IP]
-sudo docker swarm leave --force
-docker info | grep Swarm
-```
 
-# Full Disaggregated Setup:
+# 6. Full Disaggregated Setup
 
 In order to run a full disaggregated setup, we need 3 different machines. We will be using the same scheme as the previous tutorial but running all the different docker-compose files in the 3 machines.
 
@@ -885,7 +875,7 @@ docker run -d --name rfsim5g-oai-nr-ue \
 sudo docker run --rm -it     --name oai-gnb     --network rfsim5g-oai-public-net     --ip 192.168.71.140     --device /dev/net/tun     --cap-add=NET_ADMIN     -v ~/docker-gnb/etc/gnb.conf:/opt/oai-gnb/etc/gnb.conf     -v ~/docker-gnb/flexric/flexric:/usr/local/lib/flexric     oai-gnb     -O /opt/oai-gnb/etc/gnb.conf -E --rfsim --log_config.global_log_options level,nocolor,time
 ```
 
-# Full Disaggregated Setup w/CUCP, CUUP and DU:
+# 7. Full Disaggregated Setup w/CUCP, CUUP and DU
 
 In this setup we will be deploying these components: 
 - Core Network w/ an `AMF`, `SMF` and `UPF`
@@ -950,7 +940,7 @@ networks:
     external: true
 ```
 
-Finally, remove the `cap_drop` directives on all of the containers in order to install debuging packages if needed.
+Finally, remove the `cap_drop` directives on all of the containers in order to install debugging packages if needed.
 
 After this, you should be able to deploy the different components in the correct machines:
 
@@ -1021,7 +1011,7 @@ docker exec -it rfsim5g-oai-nr-ue /bin/bash
 ping -I oaitun_ue1 12.1.1.1
 ```
 
-# 7. Full Disaggregated Setup w/CUCP, CUUP and DU + FlexRIC:
+# 8. Full Disaggregated Setup w/CUCP, CUUP and DU + FlexRIC
 
 In order to insert the `FlexRIC` into the network, all of the RANs components must be compatible with an E2 Agent. We will need to build a custom image of the CUUP as we did before.
 
@@ -1035,7 +1025,7 @@ cd cmake_targets/
 
 ./build_oai -I --install-optional-packages -w SIMU --gNB --build-e2 --ninja
 ```
-And now, let's start the CUUP in order to see if it has been sucessfull: 
+And now, let's start the CUUP in order to see if it has been successful: 
 
 ```bash
 # in here we can see the CUUP files
@@ -1260,7 +1250,7 @@ docker-compose up -d oai-cucp oai-cuup oai-du
 And wait for the containers to be healthy, before running the flexric.
 
 
-# Additional notes:
+# Additional notes
 
 - We have to first ensure that the UE is recognized in our main network, especially in the database and AMF.
 - The operator key, which identifies the AMF, must match the OPC that is in the UE.
@@ -1275,3 +1265,16 @@ And wait for the containers to be healthy, before running the flexric.
 In docker-compose.yaml, we can configure these parameters with the following directives, being the volumes parameter, where the file with the UICC configuration (the sim card) is contained.
 
 <img src="https://github.com/Surpr1se0/mosaic5G-docs/blob/main/img/image-3.png" alt="flexric" width="700">
+
+
+**Useful commands for Swarms**:
+
+```bash
+docker stack ps oai
+docker service ls
+docker network ls
+docker node promote [IP]
+docker node demote [IP]
+sudo docker swarm leave --force
+docker info | grep Swarm
+```
