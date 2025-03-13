@@ -1,6 +1,6 @@
-# Mosaic5G
+# Intro
 
-This documentation (more or less) tries to follow, for all the mechanisms and components of the 5G Network (and sometimes 4G LTE), this basic template: 
+This page (more or less) tries to follow, for all the mechanisms and components of the 5G Network (and sometimes 4G LTE), this basic template: 
   1. A small summary of what is the component
   2. The last known update for the project repository
   3. The key elements: not necessarily the sub-projects, but the main features, or main utilities or mechanisms inside the component
@@ -9,7 +9,7 @@ This documentation (more or less) tries to follow, for all the mechanisms and co
   6. Additional Comments
 
 
-## 1. flexran-rtc
+# 1. flexran-rtc
 
 ```md
 Platform to apply the *Software Defined Networking* principle at the RAN domain that enables software defined RAN (SD-RAN).
@@ -26,7 +26,7 @@ Essentially it aims to provide a programmable architecture for SD-RANs. It aims 
 
 > For more info on the **FlexRAN and FlexRIC** please go to *FlexRan and FlexRic page*.
 
-### Required Packages:
+## Required Packages
 
 ```bash
 Cmake >= 3.5
@@ -41,13 +41,13 @@ Optionally: nodejs >= 4.2.6
 
 These packages are only required if you are not running the script `install_dependencies` in the tools directory. *Otherwise, we must install these dependencies individually to run the build.*
 
-### Supported Versions: 
+## Supported Versions
 ```bash
 Ubuntu 16.04 and 18.04 (no specified kernel version)
 ```
 
 
-## 2. jox
+# 2. jox
 
 
 ```md
@@ -62,7 +62,7 @@ The JOX architecture includes two main components:
 
 Essentially, using JOX we can define network slices that can be independently optimized with specific configurations on its resources, network functions, and service chains. 
 
-### Required Packages:
+## Required Packages
 
 ```bash
 Juju version 2.5.1 (Juju version 2+ recommended)
@@ -70,13 +70,13 @@ Juju version 2.5.1 (Juju version 2+ recommended)
 
 These packages are only required if you are not running the script `install_dependencies` located in the tools directory.
 
-### Supported Versions: 
+## Supported Versions
 ```bash
 Ubuntu 14.04, 16.04 and 18.04 (no specified kernel version)
 Testbed w/ Ubuntu VM, 5G RAM, 12GB Memory.
 ```
 
-## 3. kube5G
+# 3. kube5G
 
 ```md
 Cloud-Native Agile 5G Service Platforms. 
@@ -95,7 +95,7 @@ With Kube5G we can deploy services on a VM , or any private/public cloud for R&D
 
 Every component of these 3 has diferent requirements:
 
-#### Required Packages for docker/kubernets implementation: 
+## Required Packages for docker/kubernets implementation
 
 ```bash
 - One PC with Ubuntu 16.04/18.04 with (preferable) 8GB RAM
@@ -112,7 +112,7 @@ Every component of these 3 has diferent requirements:
 ```
 
 
-#### Required Packages for Openshift (m5g-operator): 
+## Required Packages for Openshift (m5g-operator) 
 
 ```bash
 Operator SDK v0.15.2
@@ -128,7 +128,7 @@ Ubuntu 18.04
 ```
 
 
-## 4. ll-mec
+# 4. ll-mec
 
 ```md
 Low latency mobile/multi-RAT edge computing and core network controller platform. Core Network (CN) & Edge Controller is an ETSI-aligned MEC platform that can act as a software-defined core network controller.
@@ -144,7 +144,7 @@ Within the LL-MEC platform, two main services are provided:
 
 With LL-MEC we can develop RAN & CN network applications by leveraging LL-MEC and FlexRAN SDKs.
 
-### Required Packages:
+## Required Packages
 
 ```bash
 libssl-dev
@@ -154,12 +154,12 @@ CMake version 2.8 or newer
 GCC version 4.8.1 or newer (for c++11 support)
 ```
 
-### Supported Versions: 
+## Supported Versions
 ```bash
 Ubuntu 16.04 and 18.04 | Kernel 4.9.0
 ```
 
-## 5. oai-cn
+# 5. oai-cn
 
 ```md
 Implementation of OpenAirInterface Core Network.
@@ -171,18 +171,18 @@ This is an implementation of a 3GPP compliant specificationEvolved Packet Core N
 
 > *Note: for the documentation of this subsection we had to follow the github project, because the gitlab meta project is only available under subscription under eurocom accounts.* 
 
-### Required Packages:
+## Required Packages
 
 ```bash
 No required packages as they are all retrieved from the docker-compose script.
 ```
 
-### Supported Versions: 
+## Supported Versions
 ```bash
 The CN without LL-MEC on snap has no special kernel dependencies. Some issues with kernel 4.15 have been observed and fixed.
 ```
 
-## 6. oai-ran & oai-ue
+# 6. oai-ran & oai-ue
 
 ```md
 3GPP compliant implementations of 5G and LTE/LTE-A RAN.
@@ -199,14 +199,14 @@ The documentation for this subproject is extense. This is a small summary:
 
 > For more info on the **OAI Projects**, please refer to the *OAI-Components* tab
 
-### Supported Versions: 
+## Supported Versions: 
 ```bash
 Ubuntu 18, 20, 22
 Redhat 8, 9
 Fedora 3.7
 ```
 
-## 7. ovs-gtp
+# 7. ovs-gtp
 
 
 ```md
@@ -218,19 +218,19 @@ This is an open-source implementation of a distributed virtual multilayer switch
 
 This subproject is implemented as a necessary part of the ll-mec - in order to run ll-mec we need OpenvSwitching with GTP ability. 
 
-### Required Packages:
+## Required Packages
 
 ```bash
 - CMake version 2.8 or newer
 - GCC version 4.8.1 or newer (for c++11 support)
 ```
 
-### Supported Versions: 
+## Supported Versions
 ```bash
 Ubuntu 18.04, 16.04
 ```
 
-## 8. store
+# 8. store
 
 
 ```md
@@ -249,13 +249,13 @@ There are different projects inside this subproject. The main one is flexRAN SDK
   - kubernetes cluster deployment
 
 
-### Required Packages:
+## Required Packages
 
 ```bash
 Nothing was specified
 ```
 
-### Supported Versions: 
+## Supported Versions
 ```bash
 Nothing was specified
 ```
