@@ -3,7 +3,7 @@
 
 This page contains all of the important information regarding relevant errors that have occurred during the configuration and implementation of the different versions of the OpenAirInterface Architecture.
 
-# **No configuration file found** 
+# **1. No configuration file found** 
 After executing the `docker-compose up gnb` command, while in XenOrchestra, the following error occurs:
 
 ```bash
@@ -39,7 +39,7 @@ Resolution:
 
 ***
 
-# **DNS not being able to resolve name addresses**
+# **2. DNS not being able to resolve name addresses**
 DNS cannot resolve addresses over the interface created by the OAI 5G deployment. Other than that, it works as expected. Despite this, it is possible to connect to digital interfaces and different networks, as evidenced in the tests mentioned above.
 
 > **Attempt no 1:**
@@ -213,7 +213,7 @@ ip route add default via 192.168.72.135 dev eth1
 
 *** 
 
-# **UE authentication problems:** 
+# **3. UE authentication problems:** 
 When running the disaggregated version of the architecture with gNB separated into CU and DU, the UE cannot be authenticated into the network, `oai-amf` docker logs show up as:
 
 ```plaintext
@@ -224,7 +224,7 @@ When running the disaggregated version of the architecture with gNB separated in
 > Firstly we thought that this problem could be derived from the fact that the UE was not being provisioned correctly in the SQL, AMF or SMF. This was disproven by the fact the AMF could receive all of the correct parameters of UE. What fixed this problem was ditching the **manual** implementation of the UE and CN, and using a `docker-compose` solution to instantiate the elements of the network.
 
 
-# **Container not Starting**
+# **4. Container not Starting**
 The oai-gNB in a docker-compose does not run, showing this error:
 
 ```plaintext
@@ -290,7 +290,7 @@ KeyError: 'ContainerConfig'
 
 > This problem happens when you use the docker-compose implementation without rebuilding the Docker Image previously referenced. It can generate this type of problem because the code/build is not present in the system and is being referenced by the `docker-compose` file.
 
-# **RAN Nodes with same ID**
+# **5. RAN Nodes with same ID**
 The FlexRIC logs show the following when connecting to the CU and DU: 
 
 ```plaintext
@@ -301,7 +301,7 @@ Aborted (core dumped)
 
 > In order to start both nodes of the gNB in the FlexRIC we must add a different ID, inside the same PLMN to the `CU` and `DU` configurations. After making this small change, the FlexRIC receives both of the nodes correctly, not generating any errors.
 
-# **Address Sanitizer in UPF**: 
+# **6. Address Sanitizer in UPF**: 
 
 ```plaintext
 rfsim5g-oai-upf     | AddressSanitizer:DEADLYSIGNAL
@@ -320,7 +320,7 @@ This problem shows up normally after instantiating the `UPF`. Apparently it mean
 
 > Additionally, tinkering with the `"ASAN_OPTIONS"` on the `upf` section of the docker-compose file can also help. Either deactivate it or activate it.
 
-# **Using Absolute Paths for container volumes**: 
+# **7. Using Absolute Paths for container volumes**: 
 
 ```plaintext
 ERROR: for oai-gnb  Cannot start service oai-gnb: failed to create task for container: failed to create shim task: OCI runtime create failed: runc create failed: unable to start container process: error during container init: error mounting "/root/docker-gnb/etc/gnb.conf" to rootfs at "/opt/oai-gnb/etc/gnb.conf": create mountpoint for /opt/oai-gnb/etc/gnb.conf mount: cannot create subdirectories in "/var/lib/docker/overlay2/20239959ec090e62fbfbf19c8dbfa721ab5597059d7bf0b318958649bcc0b447/merged/opt/oai-gnb/etc/gnb.conf": not a directory: unknown: Are you trying to mount a directory onto a file (or vice-versa)? Check if the specified host path exists and is the expected type
