@@ -68,7 +68,7 @@ In **(1!)** we can see the different files used for the gNB startup:
 - `-E`
   - Activates the E2AP extensions to integrate with a near-RT RIC
 
-# Docker Images Deployment
+## Docker Images Deployment
 
 In order to follow the same trend as the previous implementations, we will not be using the compiled method. In order to remain true to the docker methodology we will have to create a **custom image of gNB** and use the **available docker file available in the flex-ric project** folder to create these two images.
 
@@ -154,4 +154,115 @@ sudo docker run --rm -it --name oai-gnb \
   -v ~/oai/oai-gnb/flexric:/usr/local/lib/flexric \
   oai-gnb:custom \
   -O /opt/oai-gnb/etc/gnb.conf -E --rfsim
+```
+
+
+# CUUP w/ E2 Agent Compatibility
+
+While compiling the gNB the executables and binaries of the CUUP will be also compiled:
+
+```bash
+cd openairinterface5g
+
+# to compile the project we use:
+cd cmake_targets/
+
+./build_oai -I --install-optional-packages -w SIMU --gNB --build-e2 --ninja
+```
+And now, let's start the CUUP in order to see if it has been successful: 
+
+```bash
+# in here we can see the CUUP files
+cd openairinterface5g/cmake_targets/ran_build/build/
+
+# extra dependencies may be needed:
+sudo apt-get install build-essential cmake ninja-build libpthread-stubs0-dev libconfig-dev libmnl-dev libsctp-dev iproute2 net-tools iputils-ping
+
+# let's run the CUUP
+sudo ./nr-cuup -O /home/admin/oai/openairinterface5g/ci-scripts/conf_files/gnb-cuup.sa.f1.conf --rfsim -E
+```
+
+If it runs, add this to the configuration file (`gnb-cuup.sa.f1.conf`):
+
+```yaml
+e2_agent = {
+  near_ric_ip_addr = "192.168.70.150";
+  #sm_dir = "/path/where/the/SMs/are/located/"
+  sm_dir = "/usr/local/lib/flexric/"
+};
+```
+
+You can also check for messages in the logs containing `e2-agent` using `grep e2` - these can indicate if the CUUP is now compatible with E2 Agents.
+
+Let's now make a folder to contain all of the used build files to run the docker image of `docker-cuup`: 
+
+```bash
+mkdir docker-cuup & cd docker-cuup
+mkdir bin & mkdir bin/lib
+mkdir etc & mkdir etc/targets
+mkdir flexric
+vim Dockerfile
+```
+In the dockerfile insert: 
+
+````yaml
+FROM ubuntu:24.04
+
+# Install necessary dependencies
+RUN apt-get update && apt-get install -y \
+    libpthread-stubs0-dev \
+    libconfig-dev \
+    libmnl-dev \
+    libsctp-dev \
+    iproute2 \
+    net-tools \
+    iputils-ping \
+    vim \
+    && apt-get clean
+
+# Copy compiled binaries
+COPY ./bin/nr-cuup /opt/oai-gnb/bin/
+COPY ./etc/ /opt/oai-gnb/etc/
+
+# Copy Service Models (SMs)
+COPY ./flexric /usr/local/lib/flexric
+
+# Copy libparams_libconfig.so
+COPY ./bin/libparams_libconfig.so /usr/local/lib/
+
+# Other libraries
+COPY ./bin/lib/ /usr/local/lib
+
+# Update LD_LIBRARY_PATH to include /usr/local/lib
+ENV LD_LIBRARY_PATH="/usr/local/lib"
+
+# Define Entrypoint
+ENTRYPOINT ["/opt/oai-gnb/bin/nr-cuup"]
+````
+With this we have a sense of the necessary files to copy:
+
+```bash
+cd docker-cuup
+
+cp ~/openairinterface5g/ci-scripts/conf_files/gnb-cucp.sa.f1.conf etc/
+cp ~/openairinterface5g/ci-scripts/conf_files/gnb-du.sa.... /etc
+cp ~/openairinterface5g/ci-scripts/conf_files/gnb-cu.sa.... /etc
+
+cp -r ~/openairinterface5g/targets/* etc/targets/
+
+cp -r ~/openairinterface5g/cmake_targets/ran_build/build/* bin/
+
+mv * lib
+
+cd bin/
+
+mv lib/libparams_libconfig .
+mv lib/librfsimulator.so .
+mv lib/nr-cuup .
+
+cd ..
+
+cp -r ~/docker-gnb/flexric/* ~/docker-cuup/flexric
+
+cd ~/docker-cuup
 ```
