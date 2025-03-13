@@ -58,7 +58,7 @@ Features by component and per service model:
 
 <img src="https://github.com/Surpr1se0/mosaic5G-docs/blob/main/img/image-9.png" alt="flexric" width="400">
 
-# FlexRAN:
+# FlexRAN
 
 As we already know, SDN or Software Defined Networking is one of the key technologies in 5G and evolving mobile networks. These SDN principals are normally accompanied by: 
 
@@ -116,7 +116,7 @@ RAN control applications can be developed both on the top of the RAN runtime and
     - Event Trigger
     - Control delegation
 
-# Metrics and Features:
+## Metrics and Features
 
 - Control and data plane separation
 - Centralized & real-time control: control plane is centralized which simplifies coordination among BS
