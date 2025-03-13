@@ -8,10 +8,11 @@
 
 #### Deployment
 * [Implementations](Implementations)
-* [FlexRIC Implementations](FlexRIC-Implementations)
+* [FlexRIC Implementations](FlexRIC-Implementation)
 * [Custom Docker Images](Custom-Docker-Images)
 * [Troubleshooting](Troubleshooting)
 
 #### Others
 * [Portainer Implementation](Portainer-Implementation)
-* [XCP-NG Implementation](XCP-NG-Implementation)
+* [XCP-NG Implementation](XCP‐NG-Implementation)
+
