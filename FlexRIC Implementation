@@ -1,11 +1,8 @@
+# Intro
 
+In this wiki page we will install the **FlexRIC** component following different architectures and methodologies. This process encompasses the installation of pre-requisites/dependencies, cloning the repository, code compilation and initial configuration of the system in different methodologies. 
 
-# FlexRIC Implementation
-
-In this portion of the wiki page we will install the **FlexRIC** component. This process encompasses the installation of pre-requisites/dependencies, cloning the repository, code compilation and initial configuration of the system in different 
-methodologies. 
-
-Useful links used in the making of this tutorial:
+Useful links used in the making of these tutorials:
 - [Official Docs for FlexRIC](https://gitlab.eurecom.fr/mosaic5g/flexric/-/blob/dev/README.md#21-test-with-emulators)
 - [FlexRIC Integration](https://gitlab.eurecom.fr/oai/openairinterface5g/-/blob/develop/openair2/E2AP/README.md)
 - [docker-compose for FlexRIC](https://gitlab.eurecom.fr/oai/openairinterface5g/-/blob/develop/ci-scripts/yaml_files/5g_rfsimulator/docker-compose.yaml)
@@ -13,8 +10,9 @@ Useful links used in the making of this tutorial:
 - [Configuration Files for gNB](https://gitlab.eurecom.fr/oai/openairinterface5g/-/blob/develop/ci-scripts/conf_files/gnb.sa.band78.106prb.rfsim.flexric.conf)
 - [Non-Official Tutorial](https://hackmd.io/@RaffieWinata/SyrHDsL1C?utm_source=preview-mode&utm_medium=rec)
 
-## Pre-requisites
+# FlexRIC Service Implementation
 
+## Pre-Requisites
 As per stated in the official **FlexRic** documentation, the pre-requisites are:
 
 - Portainer should be used, not mandatory but highly recommended. Refer to Portainer Implementation in this [wiki page](./Portainer%20Implementation.md).
@@ -22,7 +20,7 @@ As per stated in the official **FlexRic** documentation, the pre-requisites are:
 
 - SWIG: at least `v4.1`
 - gcc: `gcc-10, 12, 13` 
-  - > `gcc-10` is not supported
+    - > `gcc-10` is not supported
 
 To install these run the following commands. We will start with **gcc**:
 
@@ -77,7 +75,7 @@ sudo make install
 
 With all of our dependencies installed we finally can **reboot** the system using `sudo reboot` and move on the FlexRIC installation.
 
-## FlexRIC Implementation
+## Installation
 ```bash
 # Install remaining dependencies
 sudo apt install python3-dev python3-pip
@@ -96,7 +94,7 @@ mkdir build && cd build && cmake .. && make -j8
 sudo make install
 ```
 
-By default the SMs are installed in `usr/local/lib/flexric`. The configuration file is located in `usr/local/etc/flexric`. Before testing anything, make sure you are using the correct **IP address** in the **configuration file**. 
+By default, the SMs are installed in `usr/local/lib/flexric`. The configuration file is located in `usr/local/etc/flexric`. Before testing anything, make sure you are using the correct **IP address** in the **configuration file**. 
 
 ```bash 
 cd usr/local/etc/flexric
@@ -151,7 +149,7 @@ Different scripts are used for the different xAPPs, also containing different me
 ./build/examples/xApp/c/monitor/xapp_gtp_mac_rlc_pdcp_moni
 ```
 
-### Build the FlexRIC container
+# FlexRIC container
 
 The FlexRIC Dockerfile is located in `/home/admin/oai/flex-ric/test/docker/ubuntu22`. After selecting this folder, run: 
 
@@ -169,9 +167,11 @@ vim /usr/local/etc/flexric/flexric.conf
 
 # Run the RIC, as previously stated 
 ./build/examples/ric/nearRT-RIC
+
+# Don't forget to run some SMs in order to see the FlexRIC in action
 ```
 
-## Docker-Compose Deployment
+# Docker-Compose Deployment
 
 For the deployment using a `docker-compose` file, we use the provided one, located in `cd openairinterface5g/ci-scripts/yaml_files/5g_rfsimulator_flexric/`.
 
