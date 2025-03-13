@@ -7,7 +7,7 @@
 * [FlexRan & FlexRIC](FlexRAN-&-FlexRIC)
 
 #### Deployment
-* [Implementations](Implementations)
+* [Implemented Architectures](Implemented-Architectures)
 * [FlexRIC Implementations](FlexRIC-Implementation)
 * [Custom Docker Images](Custom-Docker-Images)
 * [Troubleshooting](Troubleshooting)
