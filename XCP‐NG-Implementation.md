@@ -1,20 +1,20 @@
-# Introduction:
+# Intro
 
 XCP-ng is an open source type 2 hypervisor with capabilities to create and manage Virtual Machines, from a remote host. XO (XenOrchestra) is the web-based management platform, virtual application or "dashboard" of XCP-ng in which we can perform various operations on VM's, storage units, network, create templates, etc.
 
 In the context of 5G and Mosaic5G/OpenAirInterface, this tool can be a valuable asset to remotely insert docker files and test them, without using personal resources.
 
-# Implementation:
+# Implementation
 
-## Tutorial followed:
+## Tutorial followed
 
 [Install XCP-ng | XCP-ng documentation](https://docs.xcp-ng.org/installation/install-xcp-ng/)
 
-## Enabling SSH for remote communications:
+## Enabling SSH for remote communications
 
 [Enable SSH on XCP-ng](https://support.citrix.com/s/article/CTX238295-how-to-enabledisable-ssh-on-xenserver-host?language=en_US)
 
-## Web UI Installation (XOA):
+## Web UI Installation (XOA)
 
 *Note: the connection to the DEI VPN already needs to be made - OpenVPN was used*
 
@@ -30,11 +30,11 @@ https://github.com/xcp-ng/xenadmin
 
 > *This software is deprecated*
 
-## Download ISO ubuntu 22.04 LTS:
+## Download ISO ubuntu 22.04 LTS
 
 [Ubuntu 22.04.5 LTS (Jammy Jellyfish)](https://releases.ubuntu.com/jammy/)
 
-## Insert a new .iso file remotely:
+## Insert a new .iso file remotely
 
 **First Step:** Create a new storage unit
 
@@ -58,7 +58,7 @@ https://github.com/xcp-ng/xenadmin
 
 # Additional Steps:
 
-## Enabling SSH on the VM (ubuntu):
+## Enabling SSH on the VM (ubuntu)
 
 ```bash
 sudo apt update
@@ -72,7 +72,7 @@ systemctl restart ssh
   # Always login with User and then Root.
 ```
 
-## Install Docker and Docker-Engine:
+## Install Docker and Docker-Engine
 
 
 ```bash
@@ -95,7 +95,7 @@ sudo usermod -a -G docker $(whoami)
 reboot 
 ```
 
-# Useful Links:
+# Useful Links
 
 [Virtual Machines (VMs) | XCP-ng Documentation](https://docs.xcp-ng.org/vms/)
 
@@ -103,7 +103,7 @@ reboot
 
 # Problems
 
-## Compatibility issues w/ processor architecture:
+## Compatibility issues w/ processor architecture
 
 - After starting the eNodeB and UE - both containers are exited and the gNB logs report this:
 
@@ -133,7 +133,7 @@ Our server's CPU is from a previous generation, we can check it using the comman
 
 ***
 
-## Logs are filling up the space in disk:
+## Logs are filling up the space in disk
 
 - /var/ folder got filled with 50gb of files - maybe implement logrotate mechanism, and evaluate the necessary space for the docker-compose and the implications of running docker-compose various times. 
 
@@ -153,7 +153,7 @@ Our server's CPU is from a previous generation, we can check it using the comman
 ***
 
 
-## Lack of space in the VMs Disk:
+## Lack of space in the VMs Disk
 
 Firstly, always run commands to remove the **unused** volumes that build up over time, images and networks using `docker network prune`, `docker volume prune` or `docker image prune`.
 
