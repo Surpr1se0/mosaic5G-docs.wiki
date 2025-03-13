@@ -199,7 +199,7 @@ The documentation for this subproject is extense. This is a small summary:
 
 > For more info on the **OAI Projects**, please refer to the *OAI-Components* tab
 
-## Supported Versions: 
+## Supported Versions
 ```bash
 Ubuntu 18, 20, 22
 Redhat 8, 9
