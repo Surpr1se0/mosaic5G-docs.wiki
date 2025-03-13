@@ -34,7 +34,7 @@ https://github.com/xcp-ng/xenadmin
 
 [Ubuntu 22.04.5 LTS (Jammy Jellyfish)](https://releases.ubuntu.com/jammy/)
 
-## Insert a new .iso file remotely (without access to NFS, iSCSI, … servers/services):
+## Insert a new .iso file remotely:
 
 **First Step:** Create a new storage unit
 
@@ -70,6 +70,29 @@ vi /etc/ssh/sshd_config
   #Change the PermitRootLogin to ON
 systemctl restart ssh
   # Always login with User and then Root.
+```
+
+## Install Docker and Docker-Engine:
+
+
+```bash
+sudo apt install -y git net-tools putty
+
+# install docker for ubuntu.
+# https://docs.docker.com/engine/install/ubuntu/
+sudo apt install -y ca-certificates curl gnupg
+sudo install -m 0755 -d /etc/apt/keyrings
+curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo gpg --dearmor -o /etc/apt/keyrings/docker.gpg
+sudo chmod a+r /etc/apt/keyrings/docker.gpg
+echo "deb [arch="$(dpkg --print-architecture)" signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/ubuntu "$(. /etc/os-release && echo "$VERSION_CODENAME")" stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+sudo apt install docker-compose
+
+sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose docker-compose-plugin
+
+# Add your username to the docker group, otherwise you will have to run in sudo mode.
+sudo usermod -a -G docker $(whoami)
+
+reboot 
 ```
 
 # Useful Links:
