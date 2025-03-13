@@ -4,17 +4,17 @@ XCP-ng is an open source type 2 hypervisor with capabilities to create and manag
 
 In the context of 5G and Mosaic5G/OpenAirInterface, this tool can be a valuable asset to remotely insert docker files and test them, without using personal resources.
 
-## Implementation:
+# Implementation:
 
-### 1. Tutorial followed:
+## Tutorial followed:
 
 [Install XCP-ng | XCP-ng documentation](https://docs.xcp-ng.org/installation/install-xcp-ng/)
 
-### 2. Enabling SSH for remote communications:
+## Enabling SSH for remote communications:
 
 [Enable SSH on XCP-ng](https://support.citrix.com/s/article/CTX238295-how-to-enabledisable-ssh-on-xenserver-host?language=en_US)
 
-### 3. Web UI Installation (XOA):
+## Web UI Installation (XOA):
 
 *Note: the connection to the DEI VPN already needs to be made - OpenVPN was used*
 
@@ -24,17 +24,17 @@ A virtual application that should appear in the form of a new VM in the dashboar
 
 From now on, we can access the dashboard via the link: https://[ip_da_máquina].
 
-### 4. Installation of XCP-ng Center (optional)
+## Installation of XCP-ng Center (optional)
 
 https://github.com/xcp-ng/xenadmin
 
 > *This software is deprecated*
 
-### 5. Download ISO ubuntu 22.04 LTS:
+## Download ISO ubuntu 22.04 LTS:
 
 [Ubuntu 22.04.5 LTS (Jammy Jellyfish)](https://releases.ubuntu.com/jammy/)
 
-### 6. Insert a new .iso file remotely (without access to NFS, iSCSI, … servers/services):
+## Insert a new .iso file remotely (without access to NFS, iSCSI, … servers/services):
 
 **First Step:** Create a new storage unit
 
@@ -56,9 +56,9 @@ https://github.com/xcp-ng/xenadmin
 <img src="https://github.com/Surpr1se0/mosaic5G-docs/blob/main/img/xcp-ng img/Screenshot_5.png" alt="flexric" width="500">
 
 
-## Additional Steps:
+# Additional Steps:
 
-### 6. Enabling SSH on the VM (ubuntu):
+## Enabling SSH on the VM (ubuntu):
 
 ```bash
 sudo apt update
@@ -72,15 +72,15 @@ systemctl restart ssh
   # Always login with User and then Root.
 ```
 
-## Useful Links:
+# Useful Links:
 
 [Virtual Machines (VMs) | XCP-ng Documentation](https://docs.xcp-ng.org/vms/)
 
 [xe command reference | XCP-ng Documentation](https://docs.xcp-ng.org/appendix/cli_reference/)
 
-## Problems
+# Problems
 
-### Problem #1:
+## Compatibility issues w/ processor architecture:
 
 - After starting the eNodeB and UE - both containers are exited and the gNB logs report this:
 
@@ -110,9 +110,9 @@ Our server's CPU is from a previous generation, we can check it using the comman
 
 ***
 
-### Problem #2:
+## Logs are filling up the space in disk:
 
-- /var/ folder got filled with 50gb of files - maybe implement logrotate, and evaluate the necessary space for the docker-compose and the implications of running docker-compose various times.
+- /var/ folder got filled with 50gb of files - maybe implement logrotate mechanism, and evaluate the necessary space for the docker-compose and the implications of running docker-compose various times. 
 
 [View history of commands run in terminal - Ask Ubuntu](https://askubuntu.com/questions/624848/view-history-of-commands-run-in-terminal)
 
@@ -130,9 +130,9 @@ Our server's CPU is from a previous generation, we can check it using the comman
 ***
 
 
-### Problem #3:
+## Lack of space in the VMs Disk:
 
-- Lack of space in the VM
+Firstly, always run commands to remove the **unused** volumes that build up over time, images and networks using `docker network prune`, `docker volume prune` or `docker image prune`.
 
 A solution is to add a new disk, using the XenOrchestra virtual appliances. After creating the new disk (make sure you are using the correct *pool*) we can connect it to the VM and `sudo reboot` if the machine is on.
 
