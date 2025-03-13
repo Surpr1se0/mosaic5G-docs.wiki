@@ -1,0 +1,150 @@
+# Docker Images 
+
+## gNB w/ E2 Agent Compatibility
+
+
+Even though the OpenAirInterface framework provides a `docker-compose.yml` file responsible for the implementation with a gNB, in a first instance it is better to compile our own gNB and run it together with the just now created FlexRIC. *This approach will be tested later on.*
+
+Let's `git-clone` the original repository for the gNB. 
+```bash
+git clone https://gitlab.eurecom.fr/oai/openairinterface5g.git
+cd openairinterface5g
+
+# to compile the project we use:
+cd cmake_targets/
+
+./build_oai -I -w SIMU --gNB --build-e2 --ninja
+
+# This process can take a long time, so don't panic and Ctrl+c out of the running script.
+```
+| **Parameters**      | **Description**                                                                                           |
+|---------------------|-------------------------------------------------------------------------------------------------------|
+| `./build_oai`       | Main script to build the OpenAirInterface software.                                    |
+| `-I`                | Starts the installation of the necessary dependencies before the build process.                |
+| `-w SIMU`           | Specifies the build mode for the simulator (**SIMU**).                                          |
+| `--gNB`             | Indicates that the component to be built is the **gNB** (gNodeB).          |
+| `--build-e2`        | Activates the build with support to protocol **E2**, used for the communication with the E2 Agent|
+| `--ninja`           | Uses the build with **Ninja**, a tool for the management of builds.         |
+
+💡**The usage of the `e2` flag is major, since it will be responsible for creating an E2-Agent compatible gNB**.
+
+After compiling the gNB we can start it. Don't forget to install some extra dependencies:
+
+```bash
+# in here we can see the gNB files
+cd openairinterface5g/cmake_targets/ran_build/build/
+
+# extra dependencies may be needed:
+sudo apt-get install build-essential cmake ninja-build libpthread-stubs0-dev libconfig-dev libmnl-dev libsctp-dev iproute2 net-tools iputils-ping
+
+# let's run the gNB (1!)
+sudo ./nr-softmodem -O /home/admin/oai/openairinterface5g/ci-scripts/conf_files/gnb.sa.band78.106prb.rfsim.flexric.conf --rfsim -E
+```
+
+In **(1!)** we can see the different files used for the gNB startup: 
+- `./nr-softmodem`
+  - main binary file for the oai-gNB
+- `-O /home/admin/oai/openairinterface5g/ci-scripts/conf_files/gnb.sa.band78.106prb.rfsim.flexric.conf`
+  - the configuration file specified for the gNB. In our case it is similar to the ones used in the `docker-compose` approach mentioned in latter wiki pages, but with a small addition: 
+  ```bash
+  e2_agent = {
+    near_ric_ip_addr = "192.168.70.150";
+    #sm_dir = "/path/where/the/SMs/are/located/"
+    sm_dir = "/usr/local/lib/flexric/"
+  };
+  ``` 
+  With this addition, we specify the IP of the Flex-RIC, communicating via *E2AP* protocol. The sm_dir refers to the *Service Models* directory.
+
+- `--rfsim`
+  - Activates the radio simulator
+
+- `-E`
+  - Activates the E2AP extensions to integrate with a near-RT RIC
+
+
+
+## Docker Images Deployment
+
+In order to follow the same trend as the previous implementations, we will not be using the compiled method. In order to remain true to the docker methodology we will have to create a **custom image of gNB** and use the **available docker file available in the flex-ric project** folder to create these two images.
+
+In order to do this, let's firstly create the **docker gnb images**.
+
+### Build the gNB container
+
+For better organization we will be creating some folders firstly:
+```bash
+mkdir oai && mkdir oai/oai-gnb
+mkdir oai/bin && mkdir oai/etc && mkdir oai/flexric
+```
+Inside the `oai/oai-gnb` folder we create the dockerfile for oai-gnb using `vim`: 
+
+```yml
+# Install necessary dependencies
+RUN apt-get update && apt-get install -y \
+    libpthread-stubs0-dev \
+    libconfig-dev \
+    libmnl-dev \
+    libsctp-dev \
+    iproute2 \
+    net-tools \
+    iputils-ping \
+    && apt-get clean
+
+# Copy compiled binaries
+COPY ./bin/nr-softmodem /opt/oai-gnb/bin/
+COPY ./etc /opt/oai-gnb/etc/
+
+# Copy the Service Models
+COPY ./flexric /usr/local/lib/flexric
+
+# Copy the library libparams_libconfig.so
+COPY ./bin/libparams_libconfig.so /usr/local/lib/
+
+# Copy the remaining libraries
+COPY ./bin/ /usr/local/lib
+
+# Update the LD_LIBRARY_PATH to include /usr/local/lib
+ENV LD_LIBRARY_PATH="/usr/local/lib"
+```
+
+We have to copy some files that are necessary for the creation of the oai-gNB. To assure we use a gNB that is E2 compatible we can copy all of the files previously compiled. 
+
+```bash
+cp /home/admin/oai/openairinterface5g/cmake_targets/ran_build/build/* /home/admin/oai/oai-gnb/bin
+
+cp -r /home/admin/oai/openairinterface5g/targets/ etc/
+
+cp -r /usr/local/lib/flexric flexric/
+
+mv /home/admin/oai/openairinterface5g/ci-scripts/conf_files/gnb.sa.band78.106prb.rfsim.flexric.conf /home/admin/oai/oai-gnb/etc/
+
+cp gnb.sa.band78.106prb.rfsim.flexric.conf gnb.conf
+```
+
+> Some of these may be in different locations in your case.
+
+
+This should be more or less the structure of the folder: 
+
+```plaintext
+.
+├── bin/          
+├── Dockerfile       
+├── etc/            
+├── flexric/         
+    ├── src/         
+    ├── include/     
+    ├── examples/    
+    └── lib/        
+``` 
+
+In order to build the docker container we use `sudo docker build -t oai-gnb:custom .` if you are inside the folder. To run the container use: 
+
+```bash 
+sudo docker run --rm -it --name oai-gnb \
+  --network rfsim5g-oai-public-net \
+  -v ~/oai/oai-gnb/etc/gnb.conf:/opt/oai-gnb/etc/gnb.conf \
+  -v ~/oai/oai-gnb/flexric:/usr/local/lib/flexric \
+  oai-gnb:custom \
+  -O /opt/oai-gnb/etc/gnb.conf -E --rfsim
+```
