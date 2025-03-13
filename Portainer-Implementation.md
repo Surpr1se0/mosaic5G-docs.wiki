@@ -4,14 +4,14 @@ Portainer is an open-source management tool used for the orchestration of contai
 
 In the context of 5G and Mosaic5G/OpenAirInterface, this tool can be valuable in order to more easily and efficiently manage all of the containerized applications. For our use case, Portainer can help address challenges associated with using a command-line-based operating system like Ubuntu Server
 
-## Implementation
+# Implementation
 
-### 1. Tutorial followed
+## Tutorial followed
 
 [Install Portainer w/ Docker on Linux | Portainer Documentation](https://docs.portainer.io/start/install-ce/server/docker/linux)
 
 
-### 2. Pre-requisites
+## Pre-requisites
 
 Firstly, make sure the Docker is running and fully functional: `docker --version`
 
@@ -27,7 +27,7 @@ Docker Compose version v2.20.2-desktop.1
 ```
 If not, please go to: [Docker Installation Guides](https://docs.docker.com/engine/install/)
 
-### 2. Deployment
+## Deployment
 
 Normally, **Portainer** is implemented directly on the hosts OSs with a single command:
 
@@ -64,6 +64,6 @@ volumes:
 ```
 > *Note: the internal port bind number is changed due to firewall restrictions set in place by the XenOrchestra Virtual Appliance*
 
-### 3. Running
+## Running
 
 In order to run the container make sure you are located in the same folder as the `docker-compose.yml` file and run: `docker-compose up -d`.
