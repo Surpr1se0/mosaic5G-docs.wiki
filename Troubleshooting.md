@@ -320,9 +320,11 @@ This problem shows up normally after instantiating the `UPF`. Apparently it mean
 
 > Additionally, tinkering with the `"ASAN_OPTIONS"` on the `upf` section of the docker-compose file can also help. Either deactivate it or activate it.
 
-> This link exposes a [solution](https://stackoverflow.com/questions/77672217/gcc-fsanitize-address-results-in-an-endless-loop-on-program-that-does-nothing).
+> This link exposes a [solution](https://stackoverflow.com/questions/77672217/gcc-fsanitize-address-results-in-an-endless-loop-on-program-that-does-nothing) -> `sudo sysctl -w vm.mmap_rnd_bits=28`
 
 > Docker [Documentation](https://docs.docker.com/reference/cli/docker/network/create/) states that: *"You should create overlay networks with /24 blocks (the default), which limits you to 256 IP addresses"*, and that also helped the problem.
+
+> This also can be a memory allocation problem, check if you have a good amount of RAM available using `free -h`. 
 
 # **7. Using Absolute Paths for container volumes** 
 
@@ -332,8 +334,7 @@ This error comes after instantiating the gNB, using the docker-compose, where we
 ERROR: for oai-gnb  Cannot start service oai-gnb: failed to create task for container: failed to create shim task: OCI runtime create failed: runc create failed: unable to start container process: error during container init: error mounting "/root/docker-gnb/etc/gnb.conf" to rootfs at "/opt/oai-gnb/etc/gnb.conf": create mountpoint for /opt/oai-gnb/etc/gnb.conf mount: cannot create subdirectories in "/var/lib/docker/overlay2/20239959ec090e62fbfbf19c8dbfa721ab5597059d7bf0b318958649bcc0b447/merged/opt/oai-gnb/etc/gnb.conf": not a directory: unknown: Are you trying to mount a directory onto a file (or vice-versa)? Check if the specified host path exists and is the expected type
 ERROR: Encountered errors while bringing up the project.
 ```
-
-
+To fix it: 
 
 ```bash
 # Instead of using: 
@@ -343,8 +344,23 @@ ERROR: Encountered errors while bringing up the project.
 ../../etc/gnb.conf
 ```
 
-# Problem #8:
-- labels de rede 
+# **8. Incorrect Network Labels for E1 Docker Compose**
+
+When starting the docker compose file located in `/5g_rfsimulator_e1, the labels for the docker networks can have problems. Make sure every label is the same name and if not, attempt at creating the networks externally: 
+
+```bash
+docker network create --driver bridge --attachable --subnet=192.168.78.0/28 rfsim5g-oai-ue-net
+```
+
+Inside the `docker-compose` file: 
+
+```yaml
+  rfsim5g-oai-ue-net:
+    name: rfsim5g-oai-ue-net
+    external: true
+```
+
+Use this for every network.
 
 # Problem #9:
 - Não conseguir dar ping ao UPF apartir do túnel do UE
