@@ -320,14 +320,20 @@ This problem shows up normally after instantiating the `UPF`. Apparently it mean
 
 > Additionally, tinkering with the `"ASAN_OPTIONS"` on the `upf` section of the docker-compose file can also help. Either deactivate it or activate it.
 
+> This link exposes a [solution](https://stackoverflow.com/questions/77672217/gcc-fsanitize-address-results-in-an-endless-loop-on-program-that-does-nothing).
+
+> Docker [Documentation](https://docs.docker.com/reference/cli/docker/network/create/) states that: *"You should create overlay networks with /24 blocks (the default), which limits you to 256 IP addresses"*, and that also helped the problem.
+
 # **7. Using Absolute Paths for container volumes** 
+
+This error comes after instantiating the gNB, using the docker-compose, where we mounted the volumes using absolutes paths, instead of relative paths to the `docker-compose` file. Docker can generate errors like this when this happens.
 
 ```plaintext
 ERROR: for oai-gnb  Cannot start service oai-gnb: failed to create task for container: failed to create shim task: OCI runtime create failed: runc create failed: unable to start container process: error during container init: error mounting "/root/docker-gnb/etc/gnb.conf" to rootfs at "/opt/oai-gnb/etc/gnb.conf": create mountpoint for /opt/oai-gnb/etc/gnb.conf mount: cannot create subdirectories in "/var/lib/docker/overlay2/20239959ec090e62fbfbf19c8dbfa721ab5597059d7bf0b318958649bcc0b447/merged/opt/oai-gnb/etc/gnb.conf": not a directory: unknown: Are you trying to mount a directory onto a file (or vice-versa)? Check if the specified host path exists and is the expected type
 ERROR: Encountered errors while bringing up the project.
 ```
 
-This error comes after instantiating the gNB, using the docker-compose, where we mounted the volumes using absolutes paths, instead of relative paths to the `docker-compose` file. Docker can generate errors like this when this happens.
+
 
 ```bash
 # Instead of using: 
