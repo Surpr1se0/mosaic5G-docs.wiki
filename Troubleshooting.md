@@ -346,6 +346,12 @@ To fix it:
 
 # **8. Incorrect Network Labels for E1 Docker Compose**
 
+The error can look like this: 
+
+```plaintext
+network rfsim5g-oai-core-net was found but has incorrect label com.docker.compose.network set to "rfsim5g-oai-core-net" (expected: "core_net)
+```
+
 When starting the docker compose file located in `/5g_rfsimulator_e1, the labels for the docker networks can have problems. Make sure every label is the same name and if not, attempt at creating the networks externally: 
 
 ```bash
@@ -362,18 +368,81 @@ Inside the `docker-compose` file:
 
 Use this for every network.
 
-# Problem #9:
-- Não conseguir dar ping ao UPF apartir do túnel do UE
-	- Problema da "Integrity Failed"
- 
-# Problem #10:
-- Redes não estarem a funcionar pelo swarm, problema dos módulos
-- Reinstalar o docker, atualizar os engines de todos os elementos
+# Integrity Failed in CUUP:
+
+This problem can happen when attempting to ping the UPF through the tunnel interface `oai_tun0`, in the `e1_split` simulation.
+
+The error that shows up in the CUUP looks like this: 
+
+```plaintext
+[PDCP] E discard NR PDU, integrity failed
+Erro no SDAP ([SDAP] E /oai-ran/openair2/SDAP/nr_sdap/nr_sdap.c:49:sdap_data_req: Entity not found with ue: 0x0 and pdusession id: 0)
+```
+
+This essentially means that the integrity checks (mechanisms) between the UE and gNB, in this case the CUCP are not the same. The algorithm for integrity as well as the one for encryption is not synced properly with the CUUP and this would be causing the problem. You head into the configuration file for the `cucp` in: `../../conf_files/gnb-cucp.sa.f1.conf` and make sure you are using: 
+
+```conf
+  # preferred ciphering algorithms
+  # the first one of the list that an UE supports in chosen
+  # valid values: nea0, nea1, nea2, nea3
+  ciphering_algorithms = ( "nea0", "nea2" );
+
+  # preferred integrity algorithms
+  # the first one of the list that an UE supports in chosen
+  # valid values: nia0, nia1, nia2, nia3
+  integrity_algorithms = ( "nia2", "nia0" );
+
+  # setting 'drb_ciphering' to "no" disables ciphering for DRBs, no matter
+  # what 'ciphering_algorithms' configures; same thing for 'drb_integrity'
+  drb_ciphering = "yes";
+  drb_integrity = "yes";
+```
+# Docker Networks not working between Swarm nodes:
+
+Docker Swarm overlay networks can sometimes have weird bugs, not syncing properly or propagating the changes to the network throughout the network. The best way to fix this problems is to: 
+
+- First check the `journalctl -e -u docker` logs and check for errors
+- Check the `systemctl status docker` for errors
+- Enable important modules used by Swarm: 
+
+  ```bash
+  # Check if you have the modules
+  lsmod | grep ip_vs
+
+  # Add the modules
+  sudo modprobe ip_vs
+  sudo modprobe ip_vs_rr
+  sudo modprobe ip_vs_wrr
+  sudo modprobe ip_vs_sh
+  sudo modprobe nf_conntrack
+
+  # Check the changes
+  lsmod | grep ip_vs
+
+  # Make permanent adjustments
+  echo "ip_vs" | sudo tee -a /etc/modules-load.d/ipvs.conf
+  echo "ip_vs_rr" | sudo tee -a /etc/modules-load.d/ipvs.conf
+  echo "ip_vs_wrr" | sudo tee -a /etc/modules-load.d/ipvs.conf
+  echo "ip_vs_sh" | sudo tee -a /etc/modules-load.d/ipvs.conf
+  echo "nf_conntrack" | sudo tee -a /etc/modules-load.d/ipvs.conf
+
+  # Reboot the system
+  reboot
+  ```
+  
+Helpful Links that tackle the same problems: 
+- https://github.com/moby/moby/issues/24170
+- https://forums.docker.com/t/newbie-step-by-step-guide-to-connect-ip-in-multiple-containers-on-separate-hosts/138362/3
+- https://docs.docker.com/engine/network/tutorials/overlay/
+- https://forums.docker.com/t/overlay-network-not-working-not-working-between-two-containers-part-ii/116222/3
+- https://github.com/moby/moby/issues/37338
+- https://forums.docker.com/t/not-able-to-attach-container-to-overlay-network-with-ipv6-enabled-but-works-fine-ip4/144534
+- https://gitlab.eurecom.fr/oai/openairinterface5g/-/issues/727
+- https://gitlab.eurecom.fr/oai/openairinterface5g/-/tree/develop/ci-scripts/yaml_files/5g_rfsimulator_e1?ref_type=heads
 
 
-# Problem #11:
-- Criar o FlexRIC, para inserir nos CU's e DU's
-	- Nenhuma das imagens tinha compatibilidade direta com o flexric
-	- manualmente criar todas as imagens do scratch, builds e afins para criar o CUUP, CUCP, DU com compatibilidade a um agente E2
+# E2 Agent not compatible with gNB nodes:
 
-- Adaptar a rede antiga à da simulação do E1
+This problem can occur if you are not using the E2 custom built docker images that are mentioned in [Custom Docker Images](Custom-Docker-Images). 
+
+You must built your own CUUP and gNB (which can be the DU and CUCP) with compatibility for E2 Agent in order to properly connect to the `flexRIC`. Follow those tutorials in the wiki pages.
