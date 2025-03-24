@@ -1057,6 +1057,10 @@ docker-compose up -d oai-cucp oai-cuup oai-du
 And wait for the FlexRIC to be healthy before running any other containers. The last step is to only separate the containers by using docker-swarm or any other methods as was previously done in the last tutorials.
 
 
+# 9. Bare Metal Setup w/FlexRIC, gNB and UE
+
+*In the making...*
+
 # Additional notes
 
 - We have to first ensure that the UE is recognized in our main network, especially in the database and AMF.
