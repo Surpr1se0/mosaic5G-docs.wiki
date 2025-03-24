@@ -2,6 +2,62 @@
 
 In this page the creation of the different used docker images is tackled.
 
+# Initial Notes
+
+By further investigating the docker images referring to the RAN Components (`CUUP`, `CUCP` and the `DU` as well as the `gNB`) we discovered that the FlexRIC container can be easily integrated with any container. The problem that caused this is presented in the Wiki Page **Troubleshooting** in problem **#11**. 
+
+- Firstly start up the `docker-compose` file located in `ci-scripts/yaml_files/5g_rfsimulator_flexric/`
+- This compose will automatically start a *named volume* called something like ~5g_rfsimulator_flexric_sharedXappLibs
+- Exit the docker-compose and run:
+
+```bash 
+# Let's see the docker volumes and copy the 
+# id of the volume that holds the config files
+docker volume ls 
+
+# This command will run the volume
+docker run --rm -it \
+  -v flexric_sharedXappLibs:/mnt \
+  ubuntu bash
+
+# See the files located in directory, they 
+# refer to the SM's used by the FlexRIC
+ls /mnt
+
+# Exit the running container and copy the files to hosts currnet directory
+docker run --rm -v sharedXappLibs:/data -v $(pwd):/backup ubuntu bash -c "cp -r /data /backup/volume_backup"
+```
+
+- These Service Models (SMs) can now be copied into the appropriate directories where you plan to run the flexRIC containers. Just make sure to assign the correct permissions and mount them in the proper path within each container. Example can be seen below: 
+
+```yaml
+       volumes:
+            - ../../conf_files/gnb-du.sa.band78.106prb.rfsim.conf:/opt/oai-gnb/etc/gnb.conf
+            - ./libs/:/usr/local/lib/flexric/
+```
+
+And for the FlexRIC, change the image parameters to this:
+```yaml
+    oai-flexric:
+        image: ${REGISTRY:-oaisoftwarealliance}/oai-flexric:${FLEXRIC_TAG:-develop}
+        container_name: oai-flexric
+        networks:
+            rfsim5g-oai-e2-net:
+                ipv4_address: 192.168.70.150
+        cap_add:
+          - NET_ADMIN
+          - SYS_ADMIN
+        volumes:
+            - ./conf/flexric.conf:/usr/local/etc/flexric/flexric.conf
+            - ./libs/:/usr/local/lib/flexric/
+        healthcheck:
+            test: /bin/bash -c "pgrep nearRT-RIC"
+            interval: 10s
+            timeout: 5s
+```
+
+With this, you do not need the extra effort in compiling and building your own docker images, you can simply integrate the FleXRIC directly into the docker-compose file and mount the appropriate folders. Make sure your permissions are **correct**.
+
 # gNB w/ E2 Agent Compatibility   
 
 Even though the OpenAirInterface framework provides a `docker-compose.yml` file responsible for the implementation with a gNB, in a first instance it is better to compile our own gNB and run it together with the just now created FlexRIC. *This approach will be tested later on.*
