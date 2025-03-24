@@ -368,7 +368,7 @@ Inside the `docker-compose` file:
 
 Use this for every network.
 
-# Integrity Failed in CUUP:
+# 9. Integrity Failed in CUUP:
 
 This problem can happen when attempting to ping the UPF through the tunnel interface `oai_tun0`, in the `e1_split` simulation.
 
@@ -397,7 +397,7 @@ This essentially means that the integrity checks (mechanisms) between the UE and
   drb_ciphering = "yes";
   drb_integrity = "yes";
 ```
-# Docker Networks not working between Swarm nodes:
+# 10. Docker Networks not working between Swarm nodes:
 
 Docker Swarm overlay networks can sometimes have weird bugs, not syncing properly or propagating the changes to the network throughout the network. The best way to fix this problems is to: 
 
@@ -441,7 +441,7 @@ Helpful Links that tackle the same problems:
 - https://gitlab.eurecom.fr/oai/openairinterface5g/-/tree/develop/ci-scripts/yaml_files/5g_rfsimulator_e1?ref_type=heads
 
 
-# E2 Agent not compatible with gNB nodes:
+# 11. E2 Agent not compatible with gNB nodes:
 
 This problem can occur if you are not using the E2 custom built docker images that are mentioned in [Custom Docker Images](Custom-Docker-Images). 
 
