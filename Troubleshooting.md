@@ -397,12 +397,14 @@ This essentially means that the integrity checks (mechanisms) between the UE and
   drb_ciphering = "yes";
   drb_integrity = "yes";
 ```
+
 # 10. Docker Networks not working between Swarm nodes:
 
-Docker Swarm overlay networks can sometimes have weird bugs, not syncing properly or propagating the changes to the network throughout the network. The best way to fix this problems is to: 
+Docker Swarm overlay networks can sometimes have weird bugs, not syncing properly or propagating the changes to the network throughout the network. Sometimes, even random endpoints can be created witht the same IP address as other containers, which can impede the containers to start. The best way to fix this problems is to: 
 
 - First check the `journalctl -e -u docker` logs and check for errors
 - Check the `systemctl status docker` for errors
+- Restart the containers until the services are healthy
 - Enable important modules used by Swarm: 
 
   ```bash
@@ -440,6 +442,7 @@ Helpful Links that tackle the same problems:
 - https://gitlab.eurecom.fr/oai/openairinterface5g/-/issues/727
 - https://gitlab.eurecom.fr/oai/openairinterface5g/-/tree/develop/ci-scripts/yaml_files/5g_rfsimulator_e1?ref_type=heads
 
+> Lastly, and more importantly, the docker-swarm does not like small subnet networks, so make sure every network is at least `/24`.
 
 # 11. E2 Agent not compatible with gNB nodes:
 
@@ -449,3 +452,17 @@ This problem can occur if you are not using the E2 custom built docker images th
 
 You must built your own CUUP and gNB (which can be the DU and CUCP) with compatibility for E2 Agent in order to properly connect to the `flexRIC`. Follow those tutorials in the wiki pages.
 
+
+# 12. SCTP connection failed: 
+
+This problem most commonly occurs in the DU upon starting it. It can be easily fixed by, in the build commands or environment commands in the `docker-compose` file adding the **CUCP** IP instead of `--MACRLCs.[0].local_n_address cucp`.
+
+# 13. Synchronization Failures in UE: 
+
+This problem occurs if you are using the `-E` flag which stands for: 
+
+```plaintext
+Apply three-quarter of sampling frequency, (example 23.04 Msps for LTE 20MHz) to reduce the data rate on USB/PCIe transfers (only valid for some bandwidths).
+```
+
+This flag must be used in all of the containers or not. Cannot be used only in the gNB or UE, otherwise you will get syncing issues.
