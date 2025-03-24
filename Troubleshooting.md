@@ -457,6 +457,8 @@ You must built your own CUUP and gNB (which can be the DU and CUCP) with compati
 
 This problem most commonly occurs in the DU upon starting it. It can be easily fixed by, in the build commands or environment commands in the `docker-compose` file adding the **CUCP** IP instead of `--MACRLCs.[0].local_n_address cucp`.
 
+This problem can also occur when the UE is not able to find the DU IP so make sure you have the correct IP set under the *environment* variables.
+
 # 13. Synchronization Failures in UE: 
 
 This problem occurs if you are using the `-E` flag which stands for: 

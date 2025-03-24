@@ -1058,7 +1058,12 @@ And wait for the FlexRIC to be healthy before running any other containers. The 
 
 # 9. Bare Metal Setup w/FlexRIC, gNB and UE
 
-*In the making...*
+- Tutorial followed
+- Cloning the repo
+- Building the images 
+- Building the Core and RAN, in different machines
+- IP routes and rules for ip_forwarding and all
+- UE Configuration (in progress...)
 
 # Additional notes
 
