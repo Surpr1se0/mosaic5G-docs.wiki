@@ -278,7 +278,6 @@ Explanation for each parameter/flag is below:
 | `-v ~/docker-gnb/flexric/flexric:/usr/local/lib/flexric` | Directory `flexric` mount point |
 | `oai-gnb`                                     | Specifies the image to be used |
 | `-O /opt/oai-gnb/etc/gnb.conf`                | Specifies the configuration folder. |
-| `-E`                                          | Logs |
 | `--rfsim`                                     | RF Simulator Mode |
 | `--log_config.global_log_options level,nocolor,time` | Global options for logs |
 
