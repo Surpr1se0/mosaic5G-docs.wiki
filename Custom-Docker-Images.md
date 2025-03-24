@@ -2,7 +2,7 @@
 
 In this page the creation of the different used docker images is tackled.
 
-# gNB w/ E2 Agent Compatibility
+# gNB w/ E2 Agent Compatibility   
 
 Even though the OpenAirInterface framework provides a `docker-compose.yml` file responsible for the implementation with a gNB, in a first instance it is better to compile our own gNB and run it together with the just now created FlexRIC. *This approach will be tested later on.*
 
