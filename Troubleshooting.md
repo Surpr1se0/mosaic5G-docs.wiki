@@ -443,6 +443,9 @@ Helpful Links that tackle the same problems:
 
 # 11. E2 Agent not compatible with gNB nodes:
 
+> **UPDATE** *as of 24/03/2025* : This is no longer needed and an updated procedure is mentioned in [Custom Docker Images](Custom-Docker-Images). The FlexRIC container did not work with the default images of RAN components due to incorrect permissions being in place in the SMs of the named volume "SharedXAppLibs". 
+
 This problem can occur if you are not using the E2 custom built docker images that are mentioned in [Custom Docker Images](Custom-Docker-Images). 
 
 You must built your own CUUP and gNB (which can be the DU and CUCP) with compatibility for E2 Agent in order to properly connect to the `flexRIC`. Follow those tutorials in the wiki pages.
+
