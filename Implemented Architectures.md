@@ -1013,16 +1013,9 @@ ping -I oaitun_ue1 12.1.1.1
 
 # 8. Full Disaggregated Setup w/CUCP, CUUP and DU + FlexRIC
 
-In order to insert the `FlexRIC` into the network, all of the RANs components must be compatible with an E2 Agent. We will need to build a custom image of the CUUP as we did before.
+In order to insert the `FlexRIC` into the network, all of the RANs components must be compatible with an E2 Agent. We do not need to compile the custom images made in [Custom Docker Images](Custom-Docker-Images), just refer to the first tutorial shown in that Wiki Page.
 
-Use the dockerfile that is described in the wiki page [Custom Docker Images](Custom-Docker-Images)
-
-Let's now build the image: 
-```bash
-docker build -t oai-cuup:latest .
-```
-
-Don't forget to the add the flexric directive to the conf.files: 
+Don't forget to the add the flexric directive to the conf.files of each RAN component: 
 
 ```conf
 e2_agent = {
@@ -1032,116 +1025,36 @@ e2_agent = {
 };
 ```
 
-And run it: 
-```bash
-sudo docker run --rm -it --name oai-cuup --network rfsim5g-oai-core-net  -v ~/docker-cuup/etc/gnb-cuup.sa.f1.conf:/opt/oai-gnb/etc/gnb.conf  -v ~/docker-cuup/flexric/flexric:/usr/local/lib/flexric oai-cuup:latest -O /opt/oai-gnb/etc/gnb.conf -E --rfsim
-```
-
 In order to run all of the components inside a docker-compose, we use the `docker-compose` file used in the previous tutorial, but with slight changes:
 
-```yaml
-services:
-  oai-cucp:
-    image: oai-gnb
-    container_name: rfsim5g-oai-cucp
-    cap_add:
-      - NET_ADMIN
-      - SYS_ADMIN
-    networks:
-      rfsim5g-oai-core-net:
-        ipv4_address: 192.168.71.150
-      rfsim5g-oai-f1c-net:
-        ipv4_address: 192.168.72.2
-      rfsim5g-oai-e1-net:
-        ipv4_address: 192.168.77.2
-      rfsim5g-oai-e2-net:
-        ipv4_address: 192.168.70.156
-    command: >
-      /opt/oai-gnb/bin/nr-softmodem -O /opt/oai-gnb/etc/gnb.conf -E --log_config.global_log_options level,nocolor,time --gNBs.[0].E1_INTERFACE.[0].ipv4_cucp 192.168.77.2 --gNBs.[0].local_s_address 192.168.72.2
-    volumes:
-      - ./gnb-cucp.sa.f1.conf:/opt/oai-gnb/etc/gnb.conf
-      - ../flexric/flexric/:/usr/local/lib/flexric/
-
-  oai-cuup:
-    image: oai-cuup
-    container_name: rfsim5g-oai-cuup
-    cap_add:
-      - NET_ADMIN
-      - SYS_ADMIN
-    depends_on:
-      - oai-cucp
-    networks:
-      rfsim5g-oai-core-net:
-        ipv4_address: 192.168.71.161
-      rfsim5g-oai-f1u-1-net:
-        ipv4_address: 192.168.73.2
-      rfsim5g-oai-e1-net:
-        ipv4_address: 192.168.77.3
-      rfsim5g-oai-e2-net:
-        ipv4_address: 192.168.70.153
-    volumes:
-      - ./gnb-cuup.sa.f1.conf:/opt/oai-gnb/etc/gnb.conf
-      - ../flexric/flexric/:/usr/local/lib/flexric/
-    command: >
-      /opt/oai-gnb/bin/nr-cuup -O /opt/oai-gnb/etc/gnb.conf -E --rfsim --log_config.global_log_options level,nocolor,time --gNBs.[0].E1_INTERFACE.[0].ipv4_cucp 192.168.77.2 --gNBs.[0].E1_INTERFACE.[0].ipv4_cuup 192.168.77.3 --gNBs.[0].local_s_address 192.168.73.2 --gNBs.[0].remote_s_address 127.0.0.1
-
-  oai-du:
-    container_name: rfsim5g-oai-du
-    image: oai-gnb
-    privileged: true
-    cap_add:
-      - NET_ADMIN
-      - SYS_ADMIN
-    volumes:
-      - ./gnb-du.sa.band78.106prb.rfsim.conf:/opt/oai-gnb/etc/gnb.conf
-      - ../flexric/flexric/:/usr/local/lib/flexric/
-    command: >
-      /opt/oai-gnb/bin/nr-softmodem -O /opt/oai-gnb/etc/gnb.conf -E --rfsim --log_config.global_log_options level,nocolor,time --MACRLCs.[0].local_n_address 192.168.72.3 --MACRLCs.[0].remote_n_address oai-cucp --MACRLCs.[0].local_n_address_f1u 192.168.73.3
-    networks:
-      rfsim5g-oai-f1c-net:
-        ipv4_address: 192.168.72.3
-      rfsim5g-oai-f1u-1-net:
-        ipv4_address: 192.168.73.3
-      rfsim5g-oai-ue-net:
-        ipv4_address: 192.168.78.2
-      rfsim5g-oai-e2-net:
-        ipv4_address: 192.168.70.151
-
-networks:
-  rfsim5g-oai-core-net:
-    external: true
-    name: rfsim5g-oai-core-net
-  rfsim5g-oai-traffic-net:
-    external: true
-    name: rfsim5g-oai-traffic-net
-  rfsim5g-oai-f1c-net:
-    external: true
-    name: rfsim5g-oai-f1c-net
-  rfsim5g-oai-f1u-1-net:
-    external: true
-    name: rfsim5g-oai-f1u-1-net
-  rfsim5g-oai-f1u-2-net:
-    external: true
-    name: rfsim5g-oai-f1u-2-net
-  rfsim5g-oai-f1u-3-net:
-    external: true
-    name: rfsim5g-oai-f1u-3-net
-  rfsim5g-oai-e1-net:
-    external: true
-    name: rfsim5g-oai-e1-net
-  rfsim5g-oai-ue-net:
-    external: true
-    name: rfsim5g-oai-ue-net
-  rfsim5g-oai-e2-net:
-    external: true
-    name: rfsim5g-oai-e2-net
-```
+- All of the networks must be external
+- Insert the flexRIC container in the docker-compose: 
+  ```yaml
+      oai-flexric:
+        image: ${REGISTRY:-oaisoftwarealliance}/oai-flexric:${FLEXRIC_TAG:-develop}
+        container_name: oai-flexric
+        networks:
+            rfsim5g-oai-e2-net:
+                ipv4_address: 192.168.70.150
+        cap_add:
+          - NET_ADMIN
+          - SYS_ADMIN
+        volumes:
+            - ./conf/flexric.conf:/usr/local/etc/flexric/flexric.conf
+            - ./libs/:/usr/local/lib/flexric/
+        healthcheck:
+            test: /bin/bash -c "pgrep nearRT-RIC"
+            interval: 10s
+            timeout: 5s
+  ```
+- Mount the SMs to the appropriate directory in the RAN components container: `- ./libs/:/usr/local/lib/flexric/`
 
 Now we can simply run: 
 ```bash
+docker-compos up -d oai-flexric
 docker-compose up -d oai-cucp oai-cuup oai-du
 ```
-And wait for the containers to be healthy, before running the flexric.
+And wait for the FlexRIC to be healthy before running any other containers. The last step is to only separate the containers by using docker-swarm or any other methods as was previously done in the last tutorials.
 
 
 # Additional notes
