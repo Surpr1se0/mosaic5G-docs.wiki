@@ -8,6 +8,7 @@
 
 #### Deployment
 * [Implemented Architectures](Implemented-Architectures)
+* [Additional Notes](Additional-Notes)
 * [FlexRIC Implementations](FlexRIC-Implementation)
 * [Custom Docker Images](Custom-Docker-Images)
 * [Troubleshooting](Troubleshooting)

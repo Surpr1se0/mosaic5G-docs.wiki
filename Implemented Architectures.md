@@ -1047,6 +1047,7 @@ In order to run all of the components inside a docker-compose, we use the `docke
             timeout: 5s
   ```
 - Mount the SMs to the appropriate directory in the RAN components container: `- ./libs/:/usr/local/lib/flexric/`
+- Before running make sure every RAN node has an appropriate ID. See [Additional Notes](Additional-Notes) Chapter for +info.
 
 Now we can simply run: 
 ```bash
@@ -1064,32 +1065,3 @@ And wait for the FlexRIC to be healthy before running any other containers. The 
 - Building the Core and RAN, in different machines
 - IP routes and rules for ip_forwarding and all
 - UE Configuration (in progress...)
-
-# Additional notes
-
-- We have to first ensure that the UE is recognized in our main network, especially in the database and AMF.
-- The operator key, which identifies the AMF, must match the OPC that is in the UE.
-- The identification values ​​for each “sim card” are found in: `~/openairinterface5g/ci-scripts/conf_files$ vim nrue.uicc.conf.`
-  - IMSI: sim identifier
-  - Key
-  - OPC.
-  - DNN: network name
-  - NSSAI_SST - type of service slide the UE should use
-  > These values ​​should appear in the sql database, after we do docker-compose.
-
-In docker-compose.yaml, we can configure these parameters with the following directives, being the volumes parameter, where the file with the UICC configuration (the sim card) is contained.
-
-<img src="https://github.com/Surpr1se0/mosaic5G-docs/blob/main/img/image-3.png" alt="flexric" width="700">
-
-
-**Useful commands for Swarms**:
-
-```bash
-docker stack ps oai
-docker service ls
-docker network ls
-docker node promote [IP]
-docker node demote [IP]
-sudo docker swarm leave --force
-docker info | grep Swarm
-```
