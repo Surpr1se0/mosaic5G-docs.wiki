@@ -468,3 +468,21 @@ Apply three-quarter of sampling frequency, (example 23.04 Msps for LTE 20MHz) to
 ```
 
 This flag must be used in all of the containers or not. Cannot be used only in the gNB or UE, otherwise you will get syncing issues.
+
+# 14. Package Python TK is Missing:
+
+This can happen while attempting to build gNB from the sources. It means that the package is obsolete or removed from the repositories. Try to use:
+
+```bash
+sudo apt-get update
+sudo apt-get install python3-tk
+```
+
+If this does not work: 
+
+```bash
+# Try to see where tk and python are beinf referenced inside the build files and attempt to change it's version to the one updated
+cd ~/openairinterface5g
+grep -R "python-tk" .
+```
+
