@@ -1059,9 +1059,121 @@ And wait for the FlexRIC to be healthy before running any other containers. The 
 
 # 9. Bare Metal Setup w/FlexRIC, gNB and UE
 
-- Tutorial followed
-- Cloning the repo
-- Building the images 
-- Building the Core and RAN, in different machines
-- IP routes and rules for ip_forwarding and all
+For this implementation the following tutorials/documentation was used: 
+  - [Link 1](https://gitlab.eurecom.fr/oai/cn5g/oai-cn5g-fed/-/blob/master/docs/DEPLOY_SA5G_BASIC_DEPLOYMENT.md)
+  - [Link 2](https://hackmd.io/@praveeng/6GMLAB-OAI-5G-SETUP-GUIDE#Step-3-Setup-OAI-RAN)
+
+We will be using 4 different VMs:
+- VM01: Core Network 
+- VM02: RAN
+- VM03: UE
+- VM04: FlexRIC
+
+Firstly, some network settings are important to setup in all of the machines:
+```bash
+sudo sysctl net.ipv4.conf.all.forwarding=1
+sudo sysctl net.ipv4.ip_forward=1
+
+# Disable the firewall only for this specific scenario
+sudo ufw disable
+sudo iptables -P FORWARD ACCEPT
+```
+
+## CN Configuration
+
+Firstly, let's clone the repository with the new images of the Core Network: `git clone https://gitlab.eurecom.fr/oai/cn5g/oai-cn5g-fed .`
+
+Head over to `/home/admin/system-5g/oai-cn5g-fed/docker-compose/docker-compose-basic-nrf.yaml`. 
+
+Before starting make sure your system is updated, has the docker-compose installation and python3 (if not install `python3 python3-pip python3-setuptools`).
+
+We will need to allocate every IP address, so eliminate the comments in the `networks` section of every container. Example can be seen below:
+
+```yaml
+networks:
+  public_net:
+    ipv4_address: 192.168.70.135
+```
+
+Also, we will be defining the `demo-oai-public-net` externally so coment that section at the end of the `docker-compose` file:
+
+```yaml
+networks:
+  public_net:
+    external: true
+    name: demo-oai-public-net
+```
+
+Finally, and optionally also, remove all of `cap_drop` directives from the file as we will sometimes need to install external applications in order to run debug tools and install packages.
+
+In order to create the network use the following command: 
+```bash
+docker network create \
+  --driver=bridge \
+  --subnet=192.168.70.128/26 \
+  --opt com.docker.network.bridge.name=demo-oai \
+  demo-oai-public-net
+```
+Confirm the network is created with: `docker network ls`
+
+Let's start the docker-compose using the python3 script provided by OAI:
+
+```bash 
+python3 core-network.py --type start-basic --scenario 1
+
+# To stop, don't use CTRL + C but instead: 
+python3 core-network.py --type stop-basic --scenario 1
+```
+
+If the CN is started successfully, `exec -it` into the `EXT-DN` container and ping *dns.google* or even check if the UPF has created a *tun0* interface.
+
+**🧠 Additionally, the gNB must connect to this network using the interface (enX0) of the hosts machine. This means that we will need to add ip route rules to the VM02 (RAN) in order for it to communicate with VM01 (CN).**
+
+IP route to add in VM02: `sudo ip route add 192.168.70.128/26 via 10.3.3.96 dev enX0` 
+
+Attempt to ping any NF from the VM02 specifying the IP Interface: `ping -I enX0 192.168.70.134`
+
+If It does not ping, take a look at the IP Tables Rules in the Core Network VM and see if any docker-implemented rule is currently blocking traffic. It might happen: 
+
+```bash
+# see the IP tables rules implemented
+sudo iptables -L -n -v
+```
+If you suspect any rule is blocking traffic just delete the docker implemented rules. Remember every time you run docker-compose the docker-iptables-rules will auto implement themselves so use
+
+```bash
+sudo iptables-save > iptables.rules
+
+sudo iptables-restore < iptables.rules
+```
+
+> At this moment you should have a CN functioning, up and running...
+## RAN Configuration
+
+Clone the repo:
+
+```bash
+git clone https://gitlab.eurecom.fr/oai/openairinterface5g.git
+cd openairinterface5g
+git checkout develop 
+```
+
+Let's build the gNB and other executables: 
+
+```bash
+source oaienv
+cd openairinterface5g/cmake_targets/
+./build_oai -I -w SIMU --gNB --nrUE --build-e2 --ninja
+```
+
+You can also replicate these steps for the UE machine (VM03).
+
+## UE Configuration
+
 - UE Configuration (in progress...)
+
+## FlexRIC Configuration
+
+For the flexRIC Configuration... 
+
+
