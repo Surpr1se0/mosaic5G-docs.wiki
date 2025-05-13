@@ -482,7 +482,13 @@ If this does not work:
 
 ```bash
 # Try to see where tk and python are beinf referenced inside the build files and attempt to change it's version to the one updated
+```conf
 cd ~/openairinterface5g
 grep -R "python-tk" .
+```
+
+Go inside the `cmake` files and look for `tools/build_helper`. In there change the following line:
+```conf
+        $SUDO apt-get -y install python3-tk  $boost_libs_ubuntu libusb-1.0-0-dev
 ```
 
