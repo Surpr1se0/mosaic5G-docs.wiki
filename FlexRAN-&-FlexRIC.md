@@ -13,21 +13,21 @@ FlexRIC follows the Mosaic5G design principles to be multi-RAT, multi-vendor and
 
 <img src="https://github.com/Surpr1se0/mosaic5G-docs/blob/main/img/image-4.png" alt="flexric" width="700">
 
-The RIC is a central component in the O-RAN architecture. It is designed to bring flexibility to the control of the Radio Access Network (RAN). So flexRIC is designed in such a way that developers and network operators can create custom software-defined RAN controllers.
+The RIC is a central component in the O-RAN architecture. It is designed to bring flexibility to the control of the Radio Access Network (RAN). So FlexRIC is designed in such a way that developers and network operators can create custom software-defined RAN controllers.
 
 The E2 Agent SDK is a Software Development Kit designed to facilitate the development of agents that use the E2 interface in the O-RAN architecture: 
 
 <img src="https://github.com/Surpr1se0/mosaic5G-docs/blob/main/img/image-5.png" alt="flexric" width="700">
 
-💡 E2 Interface: standard connection that enables comms between the RIC and the RAN hardware (gNodeB’s or eNodeB).
+💡 E2 Interface: standard connection that enables communication between the RIC and the RAN hardware (gNodeBs or eNodeBs).
 
 **Also, the RIC uses this E2 interface to monitor and control the RAN in real-time.**
 
-Additionally we have the FlexCN, a separate component but with the same principles: SD-CN controller.
+Additionally, we have the FlexCN, a separate component but with the same principles: SD-CN controller.
 
 ## Metrics and Features
 
-Features by component and per service model: 
+Features by component and per-service model: 
 
 <img src="https://github.com/Surpr1se0/mosaic5G-docs/blob/main/img/image-6.png" alt="flexric" width="700">
 
@@ -82,7 +82,7 @@ For the communication between the master controller and the agents we have the F
 > *In one direction, the agent sends relevant messages to the master with eNodeB statistics, configurations and events, while in the other direction the master can issue appropriate control commands that define the operation of the agents.*
 > 
 
-On top we have a northbound API which allows RAN Apps to control and modify the state of underlying components such as eNodeBs and UEs based on **statistics and events gathered from the eNodeBs in the FlexRAN control plane.** 
+On top, we have a northbound API which allows RAN Apps to control and modify the state of underlying components such as eNodeBs and UEs based on **statistics and events gathered from the eNodeBs in the FlexRAN control plane.** 
 
 **Flow of operations:** 
 
