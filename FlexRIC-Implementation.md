@@ -9,8 +9,11 @@ Useful links used in the making of these tutorials:
 - [docker-compose for 5G full-stack architecture](https://gitlab.eurecom.fr/oai/openairinterface5g/-/blob/develop/ci-scripts/yaml_files/5g_rfsimulator_flexric/docker-compose.yml)
 - [Configuration Files for gNB](https://gitlab.eurecom.fr/oai/openairinterface5g/-/blob/develop/ci-scripts/conf_files/gnb.sa.band78.106prb.rfsim.flexric.conf)
 - [Non-Official Tutorial](https://hackmd.io/@RaffieWinata/SyrHDsL1C?utm_source=preview-mode&utm_medium=rec)
+- [Webinar regarding the creation of custom xApps](https://www.youtube.com/watch?time_continue=2287&v=sXeYayAyz1g&embeds_referring_euri=https%3A%2F%2Fopenairinterface.org%2F&source_ve_path=MTM5MTE3LDEzOTExNywxMzkxMTcsMTM5MTE3LDEzOTExNywyODY2Ng)
 
 # FlexRIC Service Implementation
+
+✅ **These instructions follow the release v2.0.0 of FlexRIC. In order to build and setup FlexRIC for later versions please follow these [instructions](FlexRIC-Implementation.md#new-instructions)** - *last updates in 13/05/2025* 
 
 ## Pre-Requisites
 As per stated in the official **FlexRic** documentation, the pre-requisites are:
@@ -85,7 +88,7 @@ git clone https://gitlab.eurecom.fr/mosaic5g/flexric.git
 
 cd flexric
 
-git checkout release-2.0.0
+git checkout release v2.0.0
 
 # if the previously mentioned dependencies are installed this should run without problems. This process can take several minutes
 mkdir build && cd build && cmake .. && make -j8 
@@ -203,4 +206,282 @@ The different containers will begin to startup. In order to run the different xA
 docker exec -it flexric /bin/bash
 ```
 
-To run the different executables inside the container, as we did previously, in [this step](FlexRAN-&-FlexRIC.md#build-the-flexric-container).
+# Custom xApps:
+
+In the **root** directory of the user, create a new `.c` file, named `main`:
+
+```C
+# new c file in the /home/usr folder
+vim main
+
+#define E2AP_V1
+#define KPM_V3_00
+
+#include "/home/admin/baremetal-rt-ric/flexric/src/xApp/e42_xapp_api.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
+
+
+int main(int argc, char *argv[]){
+	fr_args_t a = init_fr_args(argc, argv);
+
+	init_xapp_api(&a);
+
+  usleep(1000);
+  
+  e2_node_arr_t arr = e2_nodes_xapp_api();
+
+  if(arr.len > 0){
+    printf("HELLO WORLD!!!!\n");
+    printf("RAN Function ID: %d\n", arr.n[0].ack_rf[0].id);
+  }
+
+	while(try_stop_xapp_api() == false)
+		usleep(1000);
+
+  free_e2_node_arr(&arr);
+
+  return 0;
+}
+```
+
+The **API** of the **xApps** is located in `/home/admin/flexric/src/xApp/e42_xapp_api.h`.
+
+In order to compile follow these instructions:
+
+```plaintex 
+> Build the project
+
+> gcc main.c /home/admin/flexric/build/src/xApp/libe42_xapp.a   /usr/local/lib/flexric/*.so -lsctp -o xapp_example
+
+> export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/usr/local/lib/flexric
+
+> ./xapp_example
+```
+
+# New Instructions
+
+
+## Bare-metal Setup
+
+In order to install follow: 
+- [The old pre-requisites](FlexRIC-Implementation.md#Pre-Requisites)
+
+To setup the project:
+
+```bash
+# Install remaining dependencies
+sudo apt install python3-dev python3-pip
+
+# Git-clone the project from original sources
+git clone https://gitlab.eurecom.fr/mosaic5g/flexric.git 
+
+cd flexric
+#THIS STEP CHANGES FROM LAST VERSION
+# git checkout release v2.0.0  
+
+# if the previously mentioned dependencies are installed this should run without problems. This process can take several minutes
+mkdir build && cd build && cmake .. && make -j8 
+
+# This should install all of the services models in the host
+sudo make install
+```
+
+Some changes to the `cmake` options can be necessary:
+
+```bash
+-DE2AP_V1                     # Activate support for E2AP v1
+-DXAPP_MULTILANGUAGE=ON       # add Python support
+-DE2AP_VERSION=E2AP_V3        # change the E2AP version
+-DKPM_VERSION=KPM_V3_00       # change SM KPM version to be used v3
+-DASN1C_EXEC_PATH=/usr/bin/asn1c  # Add the path of the ANS.1 compiler
+```
+
+## Docker Image Setup
+
+Go to `flexric\docker` in the main folder of the repository:
+
+Edit the `Dockerfile.flexric.ubuntu` file: 
+
+```cmake
+# In the apts section add:
+...
+       sqlite3 \
+       vim \
+       tree \
+...
+
+cmake -GNinja -DCMAKE_BUILD_TYPE=Release \
+      -DE2AP_VERSION=$E2AP_VERSION \
+      -DKPM_VERSION=$KPM_VERSION \
+      …
+      -DXAPP_MULTILANGUAGE=ON \
+
+
+# After the CMD command:
+COPY conf/flexric.conf /usr/local/etc/flexric/flexric.conf
+```
+
+Then build the docker image.
+
+```bash
+docker build -f docker/Dockerfile.flexric.ubuntu -t oai-flexric .
+```
+
+Run the image using: 
+
+```bash 
+docker run --rm -it \
+  --name oai-flexric \
+  --network rfsim5g-oai-e2-net \ # It may be necessary to change this network
+  -- ip 192.168.70.150
+  -v $(pwd)/conf/flexric.conf:/usr/local/etc/flexric/flexric.conf \
+  oai-flexric:dev /bin/bash
+```
+
+You can also run every xApp separately:
+
+```bash
+docker run --rm -it \
+  --name xapp-kpm \
+  --network rfsim5g-oai-e2-net \
+  --ip 192.168.70.151 \
+  oai-flexric:dev \
+  /usr/local/flexric/xApp/c/monitor/xapp_kpm_moni
+```
+
+When inside the container, consider checking the config file in `/usr/local/etc/flexric/flexric.conf`, changing the values as needed:
+
+```conf
+[NEAR-RIC]
+NEAR_RIC_IP = 192.168.72.151
+
+[XAPP]
+DB_DIR = /tmp/
+DB_NAME = xapp_db
+```
+
+To initiate the FlexRIC use:
+
+```bash
+nearRT-RIC -c /usr/local/etc/flexric/flexric.conf
+```
+
+## Docker-Compose Implementation:
+
+After building your custom image, go over to `flexric/docker`. In here we have `docker-compose` file you can run, all together with different emulators (for **gNB** and **UE**).
+
+Example:
+
+```yaml
+...
+    nearRT-RIC:
+        image: oai-flexric:dev
+        command: "stdbuf -o0 nearRT-RIC"
+        container_name: nearRT-RIC
+        networks:
+            e2_net:
+                ipv4_address: 192.168.72.154
+        volumes:
+            - ./flexric.conf:/usr/local/etc/flexric/flexric.conf
+...
+```
+
+## Exploring the data in the DB:
+
+All the data is stored in the `sqlite3` DB automatically by the FlexRIC, in the directory exposed in the `config` file. Run: 
+
+```bash
+sqlite3 /tmp/xapp_db
+
+# check the tables created (or available)
+.tables 
+
+# Select a table and see entries (limited by X lines)
+SELECT * FROM [INSERT-TABLE] LIMIT X;
+
+# Check the columns
+PRAGMA table_info(INSERT-TABLE);
+
+# Examples:
+SELECT * FROM PDCP_bearer ORDER BY num_retransmit DESC;
+SELECT * FROM SLICE WHERE snssai_sst = 1;
+```
+
+# Grafana Integration w/ FlexRIC:
+
+Following the creation of the **FlexRIC** docker image, we will be using this custom `docker-compose` file:
+
+```yaml
+volumes:
+  flexric-db:
+
+services:
+  flexric:
+    image: oai-flexric:dev
+    container_name: oai-flexric
+    ports:
+      - "36421:36421/sctp"
+      - "36422:36422/sctp"
+    volumes:
+      - flexric-db:/tmp/
+    networks:
+        rfsim5g-oai-e2-net:
+          ipv4_address: 192.168.70.150
+
+  grafana:
+    image: grafana/grafana
+    container_name: grafana
+    ports:
+      - "9006:3000"
+    volumes:
+      - flexric-db:/tmp/
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    networks:
+      grafana-net:
+        ipv4_address: 10.1.1.3
+
+networks:
+  rfsim5g-oai-e2-net:
+    external: true
+    name: rfsim5g-oai-e2-net
+  grafana-net:
+    driver: bridge
+    name: grafana-net
+    ipam:
+      config:
+        - subnet: 10.1.1.0/26
+```
+
+Install this plugin in grafana in order to connect to the sqlite3 database, executing inside the container: 
+
+```bash
+grafana-cli plugins install frser-sqlite-datasource
+```
+
+When done, head over to `http://IP:9006` on the browser.
+
+Already inside grafana, head over to: 
+```
+Settings → Data Sources → Add data source
+
+Select SQLite
+
+In Path, insert: 
+/tmp/xapp_db/xapp_db
+```
+
+Then only you can create new dashboards through queries to the database: 
+
+```sql
+SELECT
+  tstamp / 1000000 AS time,
+  dl_id AS slice_id,
+  COUNT(DISTINCT rnti) AS ue_count
+FROM UE_SLICE
+GROUP BY slice_id, time
+ORDER BY time DESC
+LIMIT 100
+```
