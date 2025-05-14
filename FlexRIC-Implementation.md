@@ -298,6 +298,8 @@ Some changes to the `cmake` options can be necessary:
 -DASN1C_EXEC_PATH=/usr/bin/asn1c  # Add the path of the ANS.1 compiler
 ```
 
+All of the xApps will be available under `/usr/local/flexric/xApp`
+
 ## Docker Image Setup
 
 Go to `flexric\docker` in the main folder of the repository:
