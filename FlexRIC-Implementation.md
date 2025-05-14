@@ -211,9 +211,7 @@ docker exec -it flexric /bin/bash
 In the **root** directory of the user, create a new `.c` file, named `main`:
 
 ```C
-# new c file in the /home/usr folder
-vim main
-
+// Define the support to the protocol E2AP and SMs
 #define E2AP_V1
 #define KPM_V3_00
 
@@ -225,21 +223,22 @@ vim main
 
 int main(int argc, char *argv[]){
 	fr_args_t a = init_fr_args(argc, argv);
-
+        // init xapp
 	init_xapp_api(&a);
 
   usleep(1000);
   
+  // get all e2 available nodes
   e2_node_arr_t arr = e2_nodes_xapp_api();
-
+  // if there is at least 1 gNB with RAN Function available
   if(arr.len > 0){
     printf("HELLO WORLD!!!!\n");
     printf("RAN Function ID: %d\n", arr.n[0].ack_rf[0].id);
   }
-
+        // main loop
 	while(try_stop_xapp_api() == false)
 		usleep(1000);
-
+  // free up memory
   free_e2_node_arr(&arr);
 
   return 0;
