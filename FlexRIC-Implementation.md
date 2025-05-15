@@ -297,7 +297,19 @@ Some changes to the `cmake` options can be necessary:
 -DASN1C_EXEC_PATH=/usr/bin/asn1c  # Add the path of the ANS.1 compiler
 ```
 
-All of the xApps will be available under `/usr/local/flexric/xApp`
+All of the xApps will be available under `/usr/local/flexric/xApp`   
+All of the source files for the xApps are available under `/home/admin/baremetal-rt-ric/flexric/examples/xApp/c`
+This is a possible example of a configuration file:
+
+```plaintext
+[NEAR-RIC]
+NEAR_RIC_IP = 192.168.70.150
+
+[XAPP]
+DB_PATH = /tmp/flexric/
+DB_DIR = /tmp/flexric/
+DB_NAME = xapp_db
+```
 
 ## Docker Image Setup
 
@@ -470,8 +482,10 @@ Settings → Data Sources → Add data source
 
 Select SQLite
 
-In Path, insert: 
-/tmp/xapp_db/xapp_db
+Insert: 
+/tmp/flexric/xapp_db
+file:
+mode=ro
 ```
 
 Then only you can create new dashboards through queries to the database: 
