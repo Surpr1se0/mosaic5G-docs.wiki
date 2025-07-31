@@ -211,9 +211,7 @@ docker exec -it flexric /bin/bash
 In the **root** directory of the user, create a new `.c` file, named `main`:
 
 ```C
-# new c file in the /home/usr folder
-vim main
-
+// Define the support to the protocol E2AP and SMs
 #define E2AP_V1
 #define KPM_V3_00
 
@@ -225,21 +223,22 @@ vim main
 
 int main(int argc, char *argv[]){
 	fr_args_t a = init_fr_args(argc, argv);
-
+        // init xapp
 	init_xapp_api(&a);
 
   usleep(1000);
   
+  // get all e2 available nodes
   e2_node_arr_t arr = e2_nodes_xapp_api();
-
+  // if there is at least 1 gNB with RAN Function available
   if(arr.len > 0){
     printf("HELLO WORLD!!!!\n");
     printf("RAN Function ID: %d\n", arr.n[0].ack_rf[0].id);
   }
-
+        // main loop
 	while(try_stop_xapp_api() == false)
 		usleep(1000);
-
+  // free up memory
   free_e2_node_arr(&arr);
 
   return 0;
@@ -296,6 +295,20 @@ Some changes to the `cmake` options can be necessary:
 -DE2AP_VERSION=E2AP_V3        # change the E2AP version
 -DKPM_VERSION=KPM_V3_00       # change SM KPM version to be used v3
 -DASN1C_EXEC_PATH=/usr/bin/asn1c  # Add the path of the ANS.1 compiler
+```
+
+All of the xApps will be available under `/usr/local/flexric/xApp`   
+All of the source files for the xApps are available under `/home/admin/baremetal-rt-ric/flexric/examples/xApp/c`
+This is a possible example of a configuration file:
+
+```plaintext
+[NEAR-RIC]
+NEAR_RIC_IP = 192.168.70.150
+
+[XAPP]
+DB_PATH = /tmp/flexric/
+DB_DIR = /tmp/flexric/
+DB_NAME = xapp_db
 ```
 
 ## Docker Image Setup
@@ -469,8 +482,10 @@ Settings → Data Sources → Add data source
 
 Select SQLite
 
-In Path, insert: 
-/tmp/xapp_db/xapp_db
+Insert: 
+/tmp/flexric/xapp_db
+file:
+mode=ro
 ```
 
 Then only you can create new dashboards through queries to the database: 
