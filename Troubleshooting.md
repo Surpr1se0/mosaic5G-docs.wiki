@@ -368,7 +368,7 @@ Inside the `docker-compose` file:
 
 Use this for every network.
 
-# 9. Integrity Failed in CUUP:
+# **9. Integrity Failed in CUUP**
 
 This problem can happen when attempting to ping the UPF through the tunnel interface `oai_tun0`, in the `e1_split` simulation.
 
@@ -398,7 +398,7 @@ This essentially means that the integrity checks (mechanisms) between the UE and
   drb_integrity = "yes";
 ```
 
-# 10. Docker Networks not working between Swarm nodes:
+# **10. Docker Networks not working between Swarm nodes**
 
 Docker Swarm overlay networks can sometimes have weird bugs, not syncing properly or propagating the changes to the network throughout the network. Sometimes, even random endpoints can be created witht the same IP address as other containers, which can impede the containers to start. The best way to fix this problems is to: 
 
@@ -444,7 +444,7 @@ Helpful Links that tackle the same problems:
 
 > Lastly, and more importantly, the docker-swarm does not like small subnet networks, so make sure every network is at least `/24`.
 
-# 11. E2 Agent not compatible with gNB nodes:
+# **11. E2 Agent not compatible with gNB nodes**
 
 > **UPDATE** *as of 24/03/2025* : This is no longer needed and an updated procedure is mentioned in [Custom Docker Images](Custom-Docker-Images). The FlexRIC container did not work with the default images of RAN components due to incorrect permissions being in place in the SMs of the named volume "SharedXAppLibs". 
 
@@ -453,13 +453,13 @@ This problem can occur if you are not using the E2 custom built docker images th
 You must built your own CUUP and gNB (which can be the DU and CUCP) with compatibility for E2 Agent in order to properly connect to the `flexRIC`. Follow those tutorials in the wiki pages.
 
 
-# 12. SCTP connection failed: 
+# **12. SCTP connection failed** 
 
 This problem most commonly occurs in the DU upon starting it. It can be easily fixed by, in the build commands or environment commands in the `docker-compose` file adding the **CUCP** IP instead of `--MACRLCs.[0].local_n_address cucp`.
 
 This problem can also occur when the UE is not able to find the DU IP so make sure you have the correct IP set under the *environment* variables.
 
-# 13. Synchronization Failures in UE: 
+# **13. Synchronization Failures in UE** 
 
 This problem occurs if you are using the `-E` flag which stands for: 
 
@@ -469,7 +469,7 @@ Apply three-quarter of sampling frequency, (example 23.04 Msps for LTE 20MHz) to
 
 This flag must be used in all of the containers or not. Cannot be used only in the gNB or UE, otherwise you will get syncing issues.
 
-# 14. Package Python TK is Missing:
+# **14. Package Python TK is Missing**
 
 This can happen while attempting to build gNB from the sources. It means that the package is obsolete or removed from the repositories. Try to use:
 
