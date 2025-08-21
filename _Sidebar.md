@@ -5,6 +5,7 @@
 * [Mosaic5G Components](Mosaic5G-Components)
 * [OpenAirInterface Components](OpenAirInterface-Components)
 * [FlexRan & FlexRIC](FlexRAN-&-FlexRIC)
+* [Pilot Signals in OAI](Pilot-Signals)
 
 #### Deployment
 * [Implemented Architectures](Implemented-Architectures)
