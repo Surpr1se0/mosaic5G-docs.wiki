@@ -1177,3 +1177,175 @@ You can also replicate these steps for the UE machine (VM03).
 For the flexRIC Configuration... 
 
 
+# 10. Thesis Environment
+
+## DU Parameters:
+
+| Field                                            | Description                                              | Value                   |
+| ------------------------------------------------ | -------------------------------------------------------- | ----------------------- |
+| Active\_gNBs                                     | List of active gNBs                                      | "du-rfsim"              |
+| Asn1\_verbosity                                  | ASN.1 verbosity level                                    | none                    |
+| gNB\_ID                                          | gNB identifier                                           | 0xe1                    |
+| gNB\_DU\_ID                                      | DU identifier                                            | 0xe00                   |
+| gNB\_name                                        | gNB name                                                 | "du-rfsim"              |
+| tracking\_area\_code                             | Tracking Area Code (TAC)                                 | 1                       |
+| plmn\_list                                       | PLMN (MCC/MNC) and SNSSAI slices                         | {208, 99, sst=1,2,3}    |
+| nr\_cellid                                       | NR Cell ID                                               | 12345678                |
+| pdsch\_AntennaPorts\_XP                          | Number of PDSCH antenna ports                            | 2                       |
+| pusch\_AntennaPorts                              | Number of PUSCH antenna ports                            | 2                       |
+| do\_CSIRS                                        | Enable CSI-RS transmission                               | 1                       |
+| do\_SRS                                          | Enable SRS transmission                                  | 1                       |
+| min\_rxtxtime                                    | Minimum RX/TX time                                       | 6                       |
+| physCellId                                       | Physical Cell ID                                         | 0                       |
+| absoluteFrequencySSB                             | Absolute frequency of SSB                                | 641280                  |
+| dl\_frequencyBand                                | Downlink band                                            | 78                      |
+| dl\_absoluteFrequencyPointA                      | Absolute Point A DL frequency                            | 640008                  |
+| dl\_subcarrierSpacing                            | DL subcarrier spacing (0=15kHz,1=30kHz,2=60kHz,3=120kHz) | 1 (30 kHz)              |
+| dl\_carrierBandwidth                             | DL bandwidth (PRBs)                                      | 106                     |
+| initialDLBWPlocationAndBandwidth                 | Initial DL BWP location and bandwidth                    | 28875                   |
+| initialDLBWPsubcarrierSpacing                    | Initial DL BWP subcarrier spacing                        | 1 (30 kHz)              |
+| initialDLBWPcontrolResourceSetZero               | Initial DL BWP control resource set                      | 12                      |
+| initialDLBWPsearchSpaceZero                      | Initial DL BWP search space                              | 0                       |
+| ul\_frequencyBand                                | Uplink band                                              | 78                      |
+| ul\_offstToCarrier                               | UL carrier offset                                        | 0                       |
+| ul\_subcarrierSpacing                            | UL subcarrier spacing                                    | 1 (30 kHz)              |
+| ul\_carrierBandwidth                             | UL bandwidth (PRBs)                                      | 106                     |
+| pMax                                             | Maximum UE power (dBm)                                   | 20                      |
+| initialULBWPlocationAndBandwidth                 | Initial UL BWP location and bandwidth                    | 28875                   |
+| initialULBWPsubcarrierSpacing                    | Initial UL BWP subcarrier spacing                        | 1 (30 kHz)              |
+| prach\_ConfigurationIndex                        | PRACH configuration index                                | 98                      |
+| prach\_msg1\_FDM                                 | Number of PRACH Msg1 FDM                                 | 0 (one)                 |
+| prach\_msg1\_FrequencyStart                      | PRACH Msg1 frequency start                               | 0                       |
+| zeroCorrelationZoneConfig                        | Zero correlation zone                                    | 13                      |
+| preambleReceivedTargetPower                      | PRACH target received power                              | -96                     |
+| preambleTransMax                                 | Max PRACH transmissions                                  | 6                       |
+| powerRampingStep                                 | Power ramping step                                       | 1 (2 dB)                |
+| ra\_ResponseWindow                               | Random access response window                            | 4 (8 ms)                |
+| ssb\_perRACH\_OccasionAndCB\_PreamblesPerSSB\_PR | CB preambles per SSB (PR)                                | 4                       |
+| ssb\_perRACH\_OccasionAndCB\_PreamblesPerSSB     | Preambles per SSB                                        | 14                      |
+| ra\_ContentionResolutionTimer                    | Contention resolution timer                              | 7 (64 ms)               |
+| rsrp\_ThresholdSSB                               | RSRP threshold for SSB                                   | 19                      |
+| prach\_RootSequenceIndex\_PR                     | PRACH root sequence index type                           | 2 (139)                 |
+| prach\_RootSequenceIndex                         | PRACH root sequence index                                | 1                       |
+| msg1\_SubcarrierSpacing                          | Subcarrier spacing for Msg1                              | 1 (30 kHz)              |
+| restrictedSetConfig                              | PRACH restricted set config                              | 0 (unrestricted)        |
+| msg3\_DeltaPreamble                              | Msg3 power offset                                        | 1                       |
+| p0\_NominalWithGrant                             | UL nominal power with grant                              | -90                     |
+| pucchGroupHopping                                | PUCCH hopping mode                                       | 0 (none)                |
+| hoppingId                                        | Hopping ID                                               | 40                      |
+| p0\_nominal                                      | Nominal PUCCH power                                      | -90                     |
+| ssb\_PositionsInBurst\_Bitmap                    | SSB positions in burst bitmap                            | 1                       |
+| ssb\_periodicityServingCell                      | SSB periodicity                                          | 2 (20 ms)               |
+| dmrs\_TypeA\_Position                            | DMRS Type A position                                     | 0 (pos2)                |
+| subcarrierSpacing                                | General subcarrier spacing                               | 1 (30 kHz)              |
+| referenceSubcarrierSpacing                       | Reference SCS for TDD                                    | 1 (30 kHz)              |
+| dl\_UL\_TransmissionPeriodicity                  | DL/UL transmission periodicity                           | 6 (5 ms)                |
+| nrofDownlinkSlots                                | Number of DL slots                                       | 7                       |
+| nrofDownlinkSymbols                              | Number of DL symbols                                     | 6                       |
+| nrofUplinkSlots                                  | Number of UL slots                                       | 2                       |
+| nrofUplinkSymbols                                | Number of UL symbols                                     | 4                       |
+| ssPBCH\_BlockPower                               | PBCH block power                                         | 0                       |
+| SCTP\_INSTREAMS                                  | SCTP input streams                                       | 2                       |
+| SCTP\_OUTSTREAMS                                 | SCTP output streams                                      | 2                       |
+| num\_cc (MACRLC)                                 | Number of component carriers                             | 1                       |
+| tr\_s\_preference                                | Transport preference MAC–L1                              | local\_L1               |
+| tr\_n\_preference (MACRLC)                       | Transport preference MAC–F1                              | f1                      |
+| local\_n\_address                                | Local DU address                                         | 192.168.71.171          |
+| remote\_n\_address                               | CU address                                               | 192.168.71.150          |
+| local\_n\_portc                                  | Local C-plane port                                       | 500                     |
+| local\_n\_portd                                  | Local D-plane port                                       | 2153                    |
+| remote\_n\_portc                                 | Remote C-plane port                                      | 501                     |
+| remote\_n\_portd                                 | Remote D-plane port                                      | 2153                    |
+| pusch\_TargetSNRx10                              | Target PUSCH SNR (×10)                                   | 200 (20 dB)             |
+| pucch\_TargetSNRx10                              | Target PUCCH SNR (×10)                                   | 200 (20 dB)             |
+| num\_cc (L1)                                     | Number of CCs at L1                                      | 1                       |
+| tr\_n\_preference (L1)                           | Transport preference L1–MAC                              | local\_mac              |
+| prach\_dtx\_threshold                            | PRACH DTX threshold                                      | 200                     |
+| pucch0\_dtx\_threshold                           | PUCCH0 DTX threshold                                     | 150                     |
+| ofdm\_offset\_divisor                            | OFDM offset divisor                                      | 8                       |
+| local\_rf                                        | Use local RF                                             | yes                     |
+| nb\_tx                                           | Number of TX antennas                                    | 2                       |
+| nb\_rx                                           | Number of RX antennas                                    | 2                       |
+| att\_tx                                          | TX attenuation                                           | 0                       |
+| att\_rx                                          | RX attenuation                                           | 0                       |
+| bands                                            | Supported bands                                          | 78                      |
+| max\_pdschReferenceSignalPower                   | Max PDSCH RS power                                       | 20                      |
+| max\_rxgain                                      | Max RX gain                                              | 114                     |
+| eNB\_instances                                   | Associated eNB instances                                 | \[0]                    |
+| clock\_src                                       | Clock source                                             | internal                |
+| rfsimulator.serveraddr                           | rfsim server address                                     | "server"                |
+| rfsimulator.options                              | rfsim options                                            | "chanmod"               |
+| rfsimulator.modelname                            | Channel model name                                       | "Rayleigh1\_corr"       |
+| rfsimulator.IQfile                               | IQ trace file                                            | /tmp/rfsimulator.iqs    |
+| global\_log\_level                               | Global log level                                         | info                    |
+| hw\_log\_level                                   | HW log level                                             | info                    |
+| phy\_log\_level                                  | PHY log level                                            | info                    |
+| mac\_log\_level                                  | MAC log level                                            | info                    |
+| rlc\_log\_level                                  | RLC log level                                            | info                    |
+| f1ap\_log\_level                                 | F1AP log level                                           | info                    |
+| channelmod.max\_chan                             | Max simulated channels                                   | 12                      |
+| channelmod.modellist                             | Channel model list                                       | modellist\_rfsimu\_1    |
+| channelmod.\[model]\_type                        | Channel model type                                       | Rayleigh1\_corr         |
+| channelmod.ploss\_dB                             | Path loss (dB)                                           | 30                      |
+| channelmod.noise\_power\_dB                      | Noise power (dB)                                         | -100                    |
+| channelmod.forgetfact                            | Forgetting factor                                        | 0                       |
+| channelmod.offset                                | Channel offset                                           | 0                       |
+| channelmod.ds\_tdl                               | TDL delay spread                                         | 0                       |
+| e2\_agent.near\_ric\_ip\_addr                    | Near-RT RIC IP address                                   | 192.168.70.150          |
+| e2\_agent.sm\_dir                                | FlexRIC SM directory                                     | /usr/local/lib/flexric/ |
+
+
+## Inline parameters used:
+
+```
+--rfsim --log_config.global_log_options level,time
+--rfsimulator.options chanmod
+--gNBs.[0].gNB_ID 0xe40
+--gNBs.[0].gNB_DU_ID 0xe0212
+--gNBs.[0].nr_cellid 1                          
+--gNBs.[0].servingCellConfigCommon.[0].physCellId 1
+--MACRLCs.[0].local_n_address 192.168.72.4      
+--MACRLCs.[0].remote_n_address 192.168.72.2 
+--MACRLCs.[0].local_n_address_f1u 192.168.73.3
+--MACRLCs.[0].remote_n_address_f1u 192.168.73.2  
+```
+
+## UE Parameters: 
+
+*Note that, IMSIs and Position may vary.*
+
+| Field                            | Description                                              | Value                               |
+| -------------------------------- | -------------------------------------------------------- | ----------------------------------- |
+| uicc0.imsi                       | IMSI of the UE (subscriber identity)                     | 208990100001100                     |
+| uicc0.key                        | Authentication key (K)                                   | fec86ba6eb707ed08905757b1bb44b8f    |
+| uicc0.opc                        | Operator Code (OPc)                                      | C42449363BBAD02B66D16BC975D77CC1    |
+| uicc0.dnn                        | Default Data Network Name                                | oai                                 |
+| uicc0.nssai\_sst                 | Slice/Service Type (SST)                                 | 1                                   |
+| position0.x                      | UE position X coordinate                                 | 0.0                                 |
+| position0.y                      | UE position Y coordinate                                 | 0.0                                 |
+| position0.z                      | UE position Z coordinate (altitude/Earth radius approx.) | 6377900.0                           |
+| thread-pool                      | UE thread pool assignment                                | -1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1 |
+| channelmod.max\_chan             | Maximum number of simulated channels                     | 10                                  |
+| channelmod.modellist             | Channel model list                                       | modellist\_rfsimu\_1                |
+| channelmod.model\_name (DL)      | Channel model for DL link                                | rfsimu\_channel\_enB0               |
+| channelmod.type (DL)             | DL channel model type                                    | AWGN                                |
+| channelmod.ploss\_dB (DL)        | Path loss for DL (dB)                                    | 20                                  |
+| channelmod.noise\_power\_dB (DL) | Noise power for DL (dB)                                  | -4                                  |
+| channelmod.forgetfact (DL)       | Forgetting factor DL                                     | 0                                   |
+| channelmod.offset (DL)           | DL channel offset                                        | 0                                   |
+| channelmod.ds\_tdl (DL)          | DL delay spread                                          | 0                                   |
+| channelmod                       |                                                          |                                     |
+
+
+## Inline parameters used:
+
+```
+--rfsim --log_config.global_log_options level,nocolor,time
+-r 106 --numerology 1 -C 3619200000
+--rfsimulator.options chanmod
+--uicc0.imsi 208990100001108   
+--uicc0.nssai_sst 2  
+--ue-nb-ant-rx 2
+--ue-nb-ant-tx 2
+--rfsimulator.serveraddr 192.168.79.6
+```
